@@ -401,15 +401,24 @@ function comBotonGuardar(){
   if(comGuardar()){ hint('Comentario guardado. Lo puede enviar ahora o al final, todos juntos.'); }
 }
 
-function comCopiarMsg(t){
+function comCopiarMsg(t, etiqueta){
+  var aviso=etiqueta||'Comentario copiado.';
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(t).then(function(){hint('Comentario copiado.');},function(){hint('No se pudo copiar: use Compartir.');});
+    navigator.clipboard.writeText(t).then(function(){hint(aviso);},function(){hint('No se pudo copiar: use Compartir.');});
   } else { hint('Su navegador no permite copiar: use Compartir.'); }
 }
 
 function comEnviar(c){
   var m=comMsg(c);
-  if(navigator.share){ try{ navigator.share({title:'Comentario — tesis de maestría',text:m.msg}); return; }catch(e){} }
+  if(navigator.share){
+    try{
+      navigator.share({title:'Comentario — tesis de maestría',text:m.msg}).then(function(){}, function(err){
+        if(err && err.name==='AbortError'){ return; }
+        comCopiarMsg(m.msg, 'No se pudo compartir: el comentario quedo copiado.');
+      });
+      return;
+    }catch(e){}
+  }
   comCopiarMsg(m.msg);
 }
 
@@ -422,8 +431,12 @@ function comShare(){
   else { c={sec:a.info.sec,txt:a.info.txt,com:'',nom:a.nom}; }
   if(!c) return;
   var m=comMsg(c);
-  if(navigator.share){ navigator.share({title:'Comentario — tesis de maestría',text:m.msg}).catch(function(){}); }
-  else comCopiarMsg(m.msg);
+  if(navigator.share){
+    navigator.share({title:'Comentario — tesis de maestría',text:m.msg}).then(function(){}, function(err){
+      if(err && err.name==='AbortError'){ return; }
+      comCopiarMsg(m.msg, 'No se pudo compartir: el comentario quedo copiado.');
+    });
+  } else { comCopiarMsg(m.msg); }
 }
 function comTG(){
   var c=comGuardar(); if(!c) return;
@@ -461,23 +474,45 @@ function comMsgGrupo(){
   return s;
 }
 
+function comCompartirTexto(txt){
+  // Compartir como texto. Si el lector cancela, no se hace nada; si el
+  // sistema falla, se copia, para que el comentario nunca se pierda.
+  if(navigator.share){
+    navigator.share({title:'Comentarios — tesis de maestría', text:txt}).then(function(){}, function(err){
+      if(err && err.name==='AbortError'){ return; }
+      comCopiarMsg(txt, 'No se pudo compartir: el grupo quedo copiado.');
+    });
+  } else { comCopiarMsg(txt); }
+}
+
 function comShareMd(){
   if(!coms.length){ hint('Todavía no hay comentarios guardados.'); return; }
   var txt=comMsgGrupo(), nombre=comMdNombre();
-  try{
-    var f=new File([txt], nombre, {type:'text/markdown'});
-    if(navigator.canShare && navigator.canShare({files:[f]})){
-      navigator.share({files:[f], title:'Comentarios — tesis de maestría'}).catch(function(){});
-      return;
+  if(navigator.share){
+    // Primero como archivo .md. Hay navegadores que anuncian que pueden
+    // compartir el archivo y despues lo rechazan, y hay telefonos que no
+    // aceptan ese tipo de archivo: en ambos casos se pasa a compartir el
+    // texto y, en su defecto, a copiarlo.
+    var tipos=['text/markdown','text/plain'];
+    for(var i=0;i<tipos.length;i++){
+      try{
+        var f=new File([txt], nombre, {type:tipos[i]});
+        if(navigator.canShare && navigator.canShare({files:[f]})){
+          navigator.share({files:[f], title:'Comentarios — tesis de maestría'}).then(function(){}, function(err){
+            if(err && err.name==='AbortError'){ return; }
+            comCompartirTexto(txt);
+          });
+          return;
+        }
+      }catch(e){}
     }
-  }catch(e){}
-  if(navigator.share){ navigator.share({title:'Comentarios — tesis de maestría', text:txt}).catch(function(){}); }
-  else { comCopiarMsg(txt); }
+  }
+  comCompartirTexto(txt);
 }
 
 function comCopiarMd(){
   if(!coms.length){ hint('Todavía no hay comentarios guardados.'); return; }
-  comCopiarMsg(comMsgGrupo());
+  comCopiarMsg(comMsgGrupo(), 'Grupo de comentarios copiado.');
 }
 
 function renderComs(){
