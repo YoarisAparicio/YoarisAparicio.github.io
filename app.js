@@ -300,11 +300,10 @@ function comBubble(){
   // seleccion valida se conserva, para que el panel siga con la cita.
   if(!info){ b.classList.remove('on'); return; }
   selCache=info;
-  // En pantalla ancha el boton aparece junto al texto; en pantalla de
-  // telefono, al pie de la pantalla, que es donde llega el pulgar.
-  // La misma consulta que usa el CSS para el diseno de telefono, para que el
-  // boton y la hoja inferior cambien de sitio siempre a la vez.
-  var fine=!(window.matchMedia&&window.matchMedia('(max-width:760px)').matches);
+  // En el computador el boton aparece junto al texto. En el telefono y la
+  // tableta queda en la esquina inferior derecha, lejos de donde el
+  // sistema abre su menu de copiar y pegar, que se superponia con el.
+  var fine=!comEsTactil();
   b.classList.toggle('fine',!!fine);
   if(fine){
     var vh=window.innerHeight||0, vw=window.innerWidth||0;
@@ -324,10 +323,16 @@ function comBubble(){
 }
 document.addEventListener('selectionchange',function(){ clearTimeout(window.__ct); window.__ct=setTimeout(comBubble,180); });
 document.addEventListener('pointerup',function(){ setTimeout(comBubble,20); });
+function comEsTactil(){
+  // Un dispositivo con el dedo: o tiene pantalla tactil, o el puntero es
+  // grueso y no hay raton.
+  if(('ontouchstart' in window) || (navigator.maxTouchPoints||0) > 0){ return true; }
+  return !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches
+            && !window.matchMedia('(hover:hover)').matches);
+}
 document.addEventListener('scroll',function(){
   var b=document.getElementById('selbubble');
-  var movil=window.matchMedia&&window.matchMedia('(max-width:760px)').matches;
-  if(b&&b.classList.contains('on')&&!movil){ b.classList.remove('on'); }
+  if(b&&b.classList.contains('on')&&!comEsTactil()){ b.classList.remove('on'); }
 },{passive:true});
 
 function comRenderSel(){
@@ -349,6 +354,8 @@ function comRenderSel(){
 }
 
 function comOpen(){
+  var b=document.getElementById('selbubble');
+  if(b){ b.classList.remove('on'); }
   comRenderSel();
   renderComs();
   openPanel('p-com');
