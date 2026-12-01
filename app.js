@@ -262,6 +262,8 @@ var CFG={"autor": "Yoaris Aparicio", "whatsapp": "", "email": "", "telegram": ""
 var K_COM='tesis.comentarios.v1';
 var coms=JSON.parse(localStorage.getItem(K_COM)||'[]');
 var selCache=null;
+var selPendiente=null;
+var ultimoGuardado=null;
 
 function comSave(){localStorage.setItem(K_COM,JSON.stringify(coms));}
 
@@ -294,7 +296,9 @@ function comBubble(){
   var b=document.getElementById('selbubble');
   if(!b) return;
   var info=comSel();
-  if(!info){ b.classList.remove('on'); selCache=null; return; }
+  // Al tocar el boton el navegador puede borrar la seleccion. La ultima
+  // seleccion valida se conserva, para que el panel siga con la cita.
+  if(!info){ b.classList.remove('on'); return; }
   selCache=info;
   // En pantalla ancha el boton aparece junto al texto; en pantalla de
   // telefono, al pie de la pantalla, que es donde llega el pulgar.
@@ -327,9 +331,9 @@ document.addEventListener('scroll',function(){
 },{passive:true});
 
 function comRenderSel(){
-  // Se prefiere la seleccion viva; si ya no esta (el lector toco la pantalla),
-  // se usa la ultima que se guardo.
-  var info=comSel()||selCache;
+  // Primero la seleccion capturada al pulsar el boton, luego la que sigue
+  // viva y, si no hay ninguna, la ultima que se guardo.
+  var info=selPendiente||comSel()||selCache;
   selCache=info;
   var q=document.getElementById('com-sel');
   if(!q) return;
@@ -363,15 +367,31 @@ function comMsg(c){
   return {msg:s,url:anc};
 }
 
+function comActual(){
+  var info=selPendiente||comSel()||selCache;
+  return {
+    info: info,
+    txt: (document.getElementById('com-texto').value||'').trim(),
+    nom: (document.getElementById('com-nombre').value||'').trim()
+  };
+}
+
 function comGuardar(){
-  var info=selCache;
-  var t=(document.getElementById('com-texto').value||'').trim();
-  if(!info){ hint('Seleccione primero un fragmento del manuscrito.'); return null; }
-  var c={sec:info.sec,txt:info.txt,com:t,nom:(document.getElementById('com-nombre').value||'').trim(),fecha:new Date().toISOString()};
+  var a=comActual();
+  if(!a.info){ hint('Seleccione primero un fragmento del manuscrito.'); return null; }
+  var c={sec:a.info.sec,txt:a.info.txt,com:a.txt,nom:a.nom,fecha:new Date().toISOString()};
   coms.unshift(c); comSave();
+  ultimoGuardado=c;
   document.getElementById('com-texto').value='';
   renderComs();
   return c;
+}
+
+function comBotonGuardar(){
+  var a=comActual();
+  if(!a.info){ hint('Seleccione primero un fragmento del manuscrito.'); return; }
+  if(!a.txt){ hint('Escriba su comentario antes de guardarlo.'); return; }
+  if(comGuardar()){ hint('Comentario guardado. Lo puede enviar ahora o al final, todos juntos.'); }
 }
 
 function comCopiarMsg(t){
@@ -387,7 +407,13 @@ function comEnviar(c){
 }
 
 function comShare(){
-  var c=comGuardar(); if(!c) return;
+  var a=comActual();
+  if(!a.info){ hint('Seleccione primero un fragmento del manuscrito.'); return; }
+  var c;
+  if(a.txt){ c=comGuardar(); }
+  else if(ultimoGuardado){ c=ultimoGuardado; }
+  else { c={sec:a.info.sec,txt:a.info.txt,com:'',nom:a.nom}; }
+  if(!c) return;
   var m=comMsg(c);
   if(navigator.share){ navigator.share({title:'Comentario — tesis de maestría',text:m.msg}).catch(function(){}); }
   else comCopiarMsg(m.msg);
@@ -398,6 +424,9 @@ function comTG(){
   window.open('https://t.me/share/url?url='+encodeURIComponent(m.url)+'&text='+encodeURIComponent(m.msg),'_blank');
 }
 function comCopiar(){
+  var a=comActual();
+  if(!a.info){ hint('Seleccione primero un fragmento del manuscrito.'); return; }
+  if(!a.txt){ hint('Escriba su comentario antes de copiarlo.'); return; }
   var c=comGuardar(); if(!c) return;
   comCopiarMsg(comMsg(c).msg);
 }
@@ -439,12 +468,6 @@ function comShareMd(){
   else { comCopiarMsg(txt); }
 }
 
-function comExpMd(){
-  if(!coms.length){ hint('Todavía no hay comentarios guardados.'); return; }
-  dl(comMsgGrupo(), comMdNombre(), 'text/markdown');
-  hint('Archivo descargado: '+comMdNombre());
-}
-
 function comCopiarMd(){
   if(!coms.length){ hint('Todavía no hay comentarios guardados.'); return; }
   comCopiarMsg(comMsgGrupo());
@@ -483,13 +506,16 @@ function renderComs(){
   var sb=document.getElementById('selbubble');
   if(sb){
     sb.addEventListener('mousedown',function(e){ e.preventDefault(); });
+    // Se captura la seleccion en el momento de pulsar, antes de que el
+    // navegador la borre al mover el foco al panel.
+    sb.addEventListener('pointerdown',function(){ selPendiente=comSel(); },true);
     // En el telefono no se cancela el touchstart: cancelarlo impediria que
     // el navegador generara el clic. La seleccion ya esta guardada en
     // selCache, de modo que el gesto no la pierde.
     sb.onclick=comOpen;
   }
-  var map={'com-share':comShare,'com-tg':comTG,'com-copiar':comCopiar,
-           'com-share-md':comShareMd,'com-exp-md':comExpMd,'com-copiar-md':comCopiarMd};
+  var map={'com-share':comShare,'com-guardar':comBotonGuardar,'com-copiar':comCopiar,
+           'com-share-md':comShareMd,'com-copiar-md':comCopiarMd};
   Object.keys(map).forEach(function(k){ var e=document.getElementById(k); if(e) e.onclick=map[k]; });
 })();
 
