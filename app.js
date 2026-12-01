@@ -400,12 +400,91 @@ function comCopiar(){
   comCopiarMsg(comMsg(c).msg);
 }
 
+function comMdNombre(){ return 'comentarios_'+new Date().toISOString().slice(0,10)+'.md'; }
+
+function comMsgGrupo(){
+  var base=(CFG.url||location.href).split('#')[0];
+  var d=new Date();
+  var s='# Comentarios sobre el manuscrito de tesis
+
+';
+  s+='- Manifiesto: Tesis de maestría, Pterocarpus officinalis (Universidad de Panamá)
+';
+  s+='- Sitio: '+base+'
+';
+  s+='- Fecha: '+d.toISOString().slice(0,10)+'
+';
+  var nombres={}, n=[];
+  coms.forEach(function(c){ if(c.nom && !nombres[c.nom]){ nombres[c.nom]=1; n.push(c.nom); } });
+  if(n.length) s+='- Lector: '+n.join(', ')+'
+';
+  s+='- Comentarios: '+coms.length+'
+
+';
+  coms.forEach(function(c,i){
+    s+='## Comentario '+(i+1)+(c.sec?(' — Sección: '+c.sec.tit):'')+'
+
+';
+    s+='**Texto seleccionado:**
+
+> '+String(c.txt).replace(/
+/g,'
+> ')+'
+
+';
+    s+='**Comentario:**
+
+'+(c.com||'(sin comentario)')+'
+
+';
+    if(c.nom) s+='**Enviado por:** '+c.nom+'
+
+';
+    s+='**Enlace:** '+(c.sec?(base+'#'+c.sec.id):base)+'
+
+---
+
+';
+  });
+  return s;
+}
+
+function comShareMd(){
+  if(!coms.length){ hint('Todavía no hay comentarios guardados.'); return; }
+  var txt=comMsgGrupo(), nombre=comMdNombre();
+  try{
+    var f=new File([txt], nombre, {type:'text/markdown'});
+    if(navigator.canShare && navigator.canShare({files:[f]})){
+      navigator.share({files:[f], title:'Comentarios — tesis de maestría'}).catch(function(){});
+      return;
+    }
+  }catch(e){}
+  if(navigator.share){ navigator.share({title:'Comentarios — tesis de maestría', text:txt}).catch(function(){}); }
+  else { comCopiarMsg(txt); }
+}
+
+function comExpMd(){
+  if(!coms.length){ hint('Todavía no hay comentarios guardados.'); return; }
+  dl(comMsgGrupo(), comMdNombre(), 'text/markdown');
+  hint('Archivo descargado: '+comMdNombre());
+}
+
+function comCopiarMd(){
+  if(!coms.length){ hint('Todavía no hay comentarios guardados.'); return; }
+  comCopiarMsg(comMsgGrupo());
+}
+
 function renderComs(){
   var L=document.getElementById('com-lista'); if(!L) return;
   L.textContent='';
   var h=document.createElement('h3');
   h.textContent='Comentarios guardados en este dispositivo ('+coms.length+')';
   L.appendChild(h);
+  if(coms.length){
+    var p0=document.createElement('p'); p0.className='com-nota';
+    p0.textContent='Se pueden enviar uno a uno o todos juntos, como un solo archivo .md, con los botones de abajo.';
+    L.appendChild(p0);
+  }
   if(!coms.length){
     var e=document.createElement('p'); e.className='com-nota'; e.textContent='Todavía no hay comentarios guardados.'; L.appendChild(e);
     return;
@@ -433,7 +512,8 @@ function renderComs(){
     // selCache, de modo que el gesto no la pierde.
     sb.onclick=comOpen;
   }
-  var map={'com-share':comShare,'com-tg':comTG,'com-copiar':comCopiar};
+  var map={'com-share':comShare,'com-tg':comTG,'com-copiar':comCopiar,
+           'com-share-md':comShareMd,'com-exp-md':comExpMd,'com-copiar-md':comCopiarMd};
   Object.keys(map).forEach(function(k){ var e=document.getElementById(k); if(e) e.onclick=map[k]; });
 })();
 
