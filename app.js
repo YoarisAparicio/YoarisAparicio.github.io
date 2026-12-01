@@ -327,7 +327,9 @@ document.addEventListener('scroll',function(){
 },{passive:true});
 
 function comRenderSel(){
-  var info=selCache||comSel();
+  // Se prefiere la seleccion viva; si ya no esta (el lector toco la pantalla),
+  // se usa la ultima que se guardo.
+  var info=comSel()||selCache;
   selCache=info;
   var q=document.getElementById('com-sel');
   if(!q) return;
@@ -405,46 +407,20 @@ function comMdNombre(){ return 'comentarios_'+new Date().toISOString().slice(0,1
 function comMsgGrupo(){
   var base=(CFG.url||location.href).split('#')[0];
   var d=new Date();
-  var s='# Comentarios sobre el manuscrito de tesis
-
-';
-  s+='- Manifiesto: Tesis de maestría, Pterocarpus officinalis (Universidad de Panamá)
-';
-  s+='- Sitio: '+base+'
-';
-  s+='- Fecha: '+d.toISOString().slice(0,10)+'
-';
+  var s='# Comentarios sobre el manuscrito de tesis\n\n';
+  s+='- Manifiesto: Tesis de maestría, Pterocarpus officinalis (Universidad de Panamá)\n';
+  s+='- Sitio: '+base+'\n';
+  s+='- Fecha: '+d.toISOString().slice(0,10)+'\n';
   var nombres={}, n=[];
   coms.forEach(function(c){ if(c.nom && !nombres[c.nom]){ nombres[c.nom]=1; n.push(c.nom); } });
-  if(n.length) s+='- Lector: '+n.join(', ')+'
-';
-  s+='- Comentarios: '+coms.length+'
-
-';
-  coms.forEach(function(c,i){
-    s+='## Comentario '+(i+1)+(c.sec?(' — Sección: '+c.sec.tit):'')+'
-
-';
-    s+='**Texto seleccionado:**
-
-> '+String(c.txt).replace(/
-/g,'
-> ')+'
-
-';
-    s+='**Comentario:**
-
-'+(c.com||'(sin comentario)')+'
-
-';
-    if(c.nom) s+='**Enviado por:** '+c.nom+'
-
-';
-    s+='**Enlace:** '+(c.sec?(base+'#'+c.sec.id):base)+'
-
----
-
-';
+  if(n.length) s+='- Lector: '+n.join(', ')+'\n';
+  s+='- Comentarios: '+coms.length+'\n\n';
+  coms.slice().reverse().forEach(function(c,i){
+    s+='## Comentario '+(i+1)+(c.sec?(' — Sección: '+c.sec.tit):'')+'\n\n';
+    s+='**Texto seleccionado:**\n\n> '+String(c.txt).replace(/\n/g,'\n> ')+'\n\n';
+    s+='**Comentario:**\n\n'+(c.com||'(sin comentario)')+'\n\n';
+    if(c.nom) s+='**Enviado por:** '+c.nom+'\n\n';
+    s+='**Enlace:** '+(c.sec?(base+'#'+c.sec.id):base)+'\n\n---\n\n';
   });
   return s;
 }
