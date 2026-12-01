@@ -74,11 +74,11 @@ body.panelopen header.top,body.panelopen nav.ch{padding-right:380px}
 .hint{position:fixed;bottom:.7rem;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.76rem;padding:.4rem .8rem;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:70}
 .hint.show{opacity:.93}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.com-bubble{position:fixed;left:50%;bottom:1.1rem;transform:translateX(-50%);z-index:65;display:none;
- background:var(--acc);color:#fff;border:0;border-radius:999px;padding:.55rem 1.1rem;font-size:.86rem;font-weight:600;
+.com-bubble{position:fixed;right:.9rem;bottom:1.1rem;z-index:65;display:none;
+ background:var(--acc);color:#fff;border:0;border-radius:999px;padding:.5rem .95rem;font-size:.84rem;font-weight:600;
  box-shadow:0 6px 20px rgba(0,0,0,.2);cursor:pointer}
 .com-bubble.on{display:block}
-.com-bubble.fine{bottom:auto;transform:none}
+.com-bubble.fine{bottom:auto}
 .com-sel{background:#f6f5f1;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:.55rem .65rem;margin-bottom:.75rem;max-height:11rem;overflow:auto;font-size:.84rem;line-height:1.45}
 .com-quote{white-space:pre-wrap}
 .com-sec{display:block;margin-top:.4rem;font-size:.73rem;color:var(--mut)}
