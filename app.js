@@ -582,6 +582,8 @@ function expNotes(){
        R.map(function(x){return {id:x[0],txt:x[1]+' ('+x[2]+')',done:!!pm[x[0]]};}));
  save.c(); renderChk();
 })();
+
+
 /* ---------- cargador de las piezas del sitio ---------- */
 (function(){
   function figuras(){
