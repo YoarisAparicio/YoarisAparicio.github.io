@@ -592,10 +592,11 @@ function expNotes(){
       (function(im){
         var fs=m[im.getAttribute('data-b64')]||[];
         Promise.all(fs.map(function(f){return fetch(f).then(function(r){return r.text();});}))
-          .then(function(ps){ im.src='data:image/jpeg;base64,'+ps.join('').replace(/\s+/g,''); im.removeAttribute('data-b64'); });
+          .then(function(ps){ im.src='data:image/jpeg;base64,'+ps.join('').replace(/\s+/g,''); });
       })(ims[i]);
     }
   }
+  window.__regenerarFiguras=figuras;
   function cuerpo(){
     var n=window.PARTES||0, tareas=[];
     for(var i=1;i<=n;i++){
@@ -606,8 +607,98 @@ function expNotes(){
       if(c) c.innerHTML=ls.join('');
       figuras();
       if(typeof window.__comDespuesDeCargar==='function'){ window.__comDespuesDeCargar(); }
+      window.__manuscritoOriginal=document.getElementById('main').cloneNode(true);
+      if(typeof window.__trasCargarManuscrito==='function'){ window.__trasCargarManuscrito(); }
     });
   }
   if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',cuerpo); }
   else { cuerpo(); }
+})();
+
+/* ---------- edicion guardada en el navegador ---------- */
+const K_EDIT='tesis.edicion.v1';
+
+function huella(txt){
+  var h=5381;
+  for(var i=0;i<txt.length;i++){ h=((h<<5)+h)+txt.charCodeAt(i); h=h&0xffffffff; }
+  return h.toString(16)+'-'+txt.length;
+}
+
+function manuscritoOriginal(){
+  return window.__manuscritoOriginal ? window.__manuscritoOriginal.textContent : '';
+}
+
+function manuscritoParaGuardar(){
+  var c=document.getElementById('main').cloneNode(true);
+  c.querySelectorAll('img').forEach(function(im){
+    if(im.getAttribute('data-b64')) im.removeAttribute('src');
+  });
+  return c.innerHTML;
+}
+
+function edicionGuardada(){
+  try{ return JSON.parse(localStorage.getItem(K_EDIT)||'null'); }catch(e){ return null; }
+}
+
+function guardarEdicion(avisar){
+  try{
+    localStorage.setItem(K_EDIT, JSON.stringify({
+      fecha:new Date().toISOString(),
+      huella:huella(manuscritoOriginal()),
+      html:manuscritoParaGuardar()
+    }));
+    if(avisar!==false) hint('Edicion guardada en este navegador');
+  }catch(e){ hint('Este navegador no permite guardar la edicion'); }
+}
+
+function borrarEdicion(){ try{ localStorage.removeItem(K_EDIT); }catch(e){} }
+
+function restaurarEdicion(){
+  var e=edicionGuardada();
+  if(!e) return false;
+  document.getElementById('main').innerHTML=e.html;
+  if(typeof window.__regenerarFiguras==='function') window.__regenerarFiguras();
+  var b=document.getElementById('aviso-edicion');
+  if(b) b.remove();
+  hint('Edicion restaurada');
+  return true;
+}
+
+function avisoEdicion(){
+  var e=edicionGuardada();
+  if(!e) return;
+  var cambia=(e.huella && e.huella!==huella(document.getElementById('main').textContent));
+  var b=document.createElement('div');
+  b.id='aviso-edicion';
+  b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:80;background:#fdf1ea;border-top:1px solid #e2c9bb;padding:.6rem .9rem;font-size:.85rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap';
+  var cuando=new Date(e.fecha).toLocaleString('es-PA');
+  b.innerHTML='<b>Hay una edicion guardada en este navegador</b><span>('+esc(cuando)+')</span>'+
+    (cambia?'<span style="color:#b4451f">El texto publicado cambio despues de esa edicion: revisa antes de usarla.</span>':'')+
+    '<button id="btn-restaurar">Restaurar</button><button id="btn-descartar">Descartar</button>';
+  document.body.appendChild(b);
+  b.querySelector('#btn-restaurar').onclick=restaurarEdicion;
+  b.querySelector('#btn-descartar').onclick=function(){borrarEdicion();b.remove();};
+}
+
+window.__trasCargarManuscrito=function(){ avisoEdicion(); };
+
+(function(){
+  var b=document.getElementById('btn-save');
+  if(b && !document.getElementById('btn-guardar')){
+    var n=document.createElement('button');
+    n.id='btn-guardar';
+    n.textContent='Guardar';
+    n.title='Guarda la edicion en este navegador, para no perderla al recargar';
+    n.onclick=function(){ guardarEdicion(); };
+    b.parentNode.insertBefore(n, b.nextSibling);
+  }
+  var t=null;
+  document.addEventListener('input',function(ev){
+    if(typeof editOn==='undefined' || !editOn) return;
+    if(!ev.target || !ev.target.closest || !ev.target.closest('#main')) return;
+    clearTimeout(t);
+    t=setTimeout(function(){ guardarEdicion(false); },1500);
+  });
+  var s=document.getElementById('btn-save');
+  if(s) s.addEventListener('click',function(){ guardarEdicion(false); });
 })();
