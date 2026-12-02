@@ -583,7 +583,6 @@ function expNotes(){
  save.c(); renderChk();
 })();
 
-
 /* ---------- cargador de las piezas del sitio ---------- */
 (function(){
   function figuras(){
