@@ -88,12 +88,9 @@ body.panelopen header.top,body.panelopen nav.ch{padding-right:380px}
 .com-item{border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:6px;padding:.5rem .6rem;margin:.45rem 0;font-size:.8rem;background:#fafbfc}
 .com-item .x{float:right;border:0;background:none;color:var(--mut);cursor:pointer;font-size:1rem;padding:0 .2rem}
 .com-nota{font-size:.74rem;color:var(--mut);margin:.2rem 0 .7rem}
-/* La version publica muestra los paneles de autor: se puede editar el manuscrito en el
-   navegador, dejar anotaciones y acumular aportes. Todo queda en el navegador de quien
-   edita y nada se escribe en el servidor. Los paneles con estado interno del autor
-   (pendientes y riesgos, propuestas, entradas) siguen ocultos. */
+body.publico #btn-edit,body.publico #btn-save,body.publico #btn-notes,body.publico #btn-aportes,
 body.publico #btn-chk,body.publico #btn-prop,body.publico #btn-entradas,body.publico #btn-reload{display:none}
-body.publico .panel:not(#p-com):not(#p-notes):not(#p-aportes){display:none!important}
+body.publico .panel:not(#p-com){display:none!important}
 body.publico .cola{display:none}
 body.publico .badge{opacity:.9}
 @media (max-width:760px){
