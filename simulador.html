@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Cómo funciona el script de detección · Tesis Pterocarpus officinalis</title>
+<style>
+:root{
+  --fondo:#f6f5f1; --papel:#ffffff; --tinta:#1d2421; --suave:#5b6660;
+  --linea:#d9d6cd; --acento:#1f6f4a; --alerta:#a4472b; --aviso:#8a6a1f;
+  --pasa:#2f7d55; --nopasa:#c9c6bd; --seg:#7d8a99;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);
+  font:16px/1.6 "Helvetica Neue",Helvetica,Arial,sans-serif;}
+header{background:#16342a;color:#f3f1ea;padding:32px 24px 26px}
+header h1{margin:0 0 8px;font-size:26px;line-height:1.25;max-width:900px}
+header p{margin:0;max-width:820px;color:#cfd8d2;font-size:15px}
+header a{color:#cfe6d8}
+nav{position:sticky;top:0;z-index:5;background:#ffffff;border-bottom:1px solid var(--linea);
+  padding:8px 24px;display:flex;flex-wrap:wrap;gap:6px}
+nav a{font-size:13px;color:var(--suave);text-decoration:none;padding:4px 9px;border-radius:999px;
+  border:1px solid var(--linea)}
+nav a:hover{background:var(--fondo);color:var(--tinta)}
+main{max-width:1080px;margin:0 auto;padding:24px}
+h2{font-size:21px;margin:34px 0 10px;padding-top:6px}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:8px 0}
+.paso{background:var(--papel);border:1px solid var(--linea);border-radius:10px;
+  padding:18px 20px;margin:14px 0}
+.paso .num{display:inline-block;background:var(--acento);color:#fff;font-size:12px;
+  font-weight:700;border-radius:999px;padding:2px 9px;margin-bottom:8px;letter-spacing:.04em}
+.formula{background:#f2f5f3;border-left:3px solid var(--acento);padding:10px 14px;
+  margin:10px 0;font-family:"SFMono-Regular",Consolas,monospace;font-size:14px;overflow-x:auto}
+.nota{font-size:14px;color:var(--suave);border-top:1px dashed var(--linea);margin-top:12px;padding-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border:1px solid var(--linea);padding:6px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:#eef1ee;font-weight:600}
+canvas{border:1px solid var(--linea);border-radius:6px;background:#fff;image-rendering:pixelated;
+  max-width:100%;height:auto;cursor:crosshair}
+.lienzos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:14px 0}
+.lienzo{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:12px}
+.lienzo h4{margin:0 0 4px;font-size:14px}
+.lienzo p{margin:0 0 8px;font-size:13px;color:var(--suave)}
+.controles{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:16px 18px;margin:14px 0}
+.fila{display:grid;grid-template-columns:150px 1fr 92px;gap:10px;align-items:center;margin:8px 0}
+.fila label{font-size:14px}
+.fila input[type=range]{width:100%}
+.fila .valor{font-family:monospace;font-size:13px;text-align:right;color:var(--suave)}
+.botones{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:inherit;font-size:13px;padding:6px 12px;border-radius:6px;border:1px solid var(--linea);
+  background:#fff;cursor:pointer}
+button:hover{background:var(--fondo)}
+button.activo{border-color:var(--acento);color:var(--acento);font-weight:600}
+.marcadores{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.marcadores button{font-size:12px;padding:3px 8px}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.cifra{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:12px 14px}
+.cifra .n{font-size:26px;font-weight:700;line-height:1.1}
+.cifra .t{font-size:12px;color:var(--suave);margin-top:4px}
+.cifra.clave{border-color:var(--acento);background:#f1f7f3}
+.inspector{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:16px 18px;margin:14px 0}
+.pasa{color:var(--pasa);font-weight:700}
+.nopasa{color:var(--alerta);font-weight:700}
+.aviso{background:#fdf6e6;border:1px solid #e6d6a8;border-radius:10px;padding:12px 16px;margin:14px 0;font-size:14px}
+footer{max-width:1080px;margin:0 auto;padding:20px 24px 44px;color:var(--suave);font-size:13px;
+  border-top:1px solid var(--linea)}
+code{background:#eef1ee;padding:1px 5px;border-radius:4px;font-size:13px}
+.curva{width:100%;max-width:520px;height:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cómo funciona el script de detección</h1>
+  <p>Recorrido paso a paso del método de detección por distancia euclidiana a una firma de
+  referencia, con un simulador que usa píxeles, firma y umbrales reales del trabajo.
+  <a href="index.html">Volver al manuscrito</a>.</p>
+</header>
+<nav>
+  <a href="#p1">1 · La entrada</a>
+  <a href="#p2">2 · La firma</a>
+  <a href="#p3">3 · Magnitud</a>
+  <a href="#p4">4 · Forma</a>
+  <a href="#p5">5 · Ángulo</a>
+  <a href="#p6">6 · Píxel a píxel</a>
+  <a href="#p7">7 · Vectorización</a>
+  <a href="#simulador">Simulador</a>
+</nav>
+<main>
+
+<div class="aviso">
+  <strong>Cómo leer esta página.</strong> Los siete pasos describen lo que hace el script
+  <code>deteccion_pterocarpus_v09.py</code>. Los números de las fórmulas y de la tabla de la firma
+  son los reales del trabajo. La escena del simulador son <strong>576 píxeles reales</strong> de la
+  data limpia, con sus seis bandas; los segmentos se generaron agrupando esos píxeles por similitud
+  espectral, para emular el ráster de segmentos que en el trabajo produjo Spring. No es un ráster
+  de segmentos real.
+</div>
+
+<h2>El recorrido</h2>
+
+<div class="paso" id="p1">
+  <span class="num">PASO 1</span>
+  <h3>La entrada: la imagen y el ráster de segmentos</h3>
+  <p>El script <strong>no segmenta</strong>. Recibe dos cosas: la imagen con reflectancia de
+  superficie y un <strong>ráster de segmentos</strong> ya hecho sobre esa misma imagen. Si no
+  encuentra el ráster de segmentos, se detiene. Admite estos nombres dentro de la geodatabase:
+  <code>segmentos</code>, <code>Segmentos</code>, <code>SEGMENTOS</code>, <code>segmentacion</code>,
+  <code>segmentation</code>, <code>segmentos_2024</code> y <code>segmentation_2024</code>.</p>
+  <p>Cada segmento es un grupo de píxeles contiguos y homogéneos. En el trabajo ese ráster se
+  produjo con Spring 5.5.6, por crecimiento de regiones; el script solo lo usa como una capa de
+  zonas: cada píxel sabe a qué segmento pertenece.</p>
+  <div class="lienzos">
+    <div class="lienzo">
+      <h4>El ráster de segmentos</h4>
+      <p>Cada color es un segmento. Así ve el script la imagen: como un mosaico de zonas.</p>
+      <canvas id="cvSegmentos" width="360" height="360"></canvas>
+    </div>
+    <div class="lienzo">
+      <h4>La imagen que se procesa</h4>
+      <p>La reflectancia de superficie. El script trabaja sobre ella píxel a píxel.</p>
+      <canvas id="cvImagen" width="360" height="360"></canvas>
+    </div>
+  </div>
+  <div class="nota">El ráster de segmentos no decide nada por sí solo: no filtra ni clasifica.
+  Sirve para agrupar píxeles y para que el resultado se pueda convertir en polígonos.</div>
+</div>
+
+<div class="paso" id="p2">
+  <span class="num">PASO 2</span>
+  <h3>La firma de referencia</h3>
+  <p>La referencia es una sola para todas las escenas: el promedio y la desviación estándar de
+  cada banda sobre el conjunto de las escenas de referencia. La fecha de la imagen que se procesa
+  no entra en el cálculo. La detección usa <strong>seis bandas</strong>, las de 20 m del producto
+  Sentinel-2 L2A.</p>
+  <table id="tblFirma"></table>
+  <svg class="curva" id="svgCurva" viewBox="0 0 520 220" role="img"
+       aria-label="Curva de reflectancia de la firma de referencia"></svg>
+  <div class="nota">Los valores están en las unidades nativas del producto, con factor de escala
+  10.000: un valor de 2.027 equivale a una reflectancia de 0,2027.</div>
+</div>
+
+<div class="paso" id="p3">
+  <span class="num">PASO 3</span>
+  <h3>Primera medida: la distancia de magnitud tipificada</h3>
+  <p>Mide el <strong>nivel</strong> del espectro del píxel respecto del de la firma, banda por
+  banda. Cada banda se tipifica con el promedio y la desviación de la referencia, y la distancia es
+  la raíz de la suma de los cuadrados de esos valores tipificados.</p>
+  <div class="formula">magnitud = √( Σ<sub>b</sub> [ ( R<sub>b</sub> − media<sub>b</sub> ) ÷ desv<sub>b</sub> ]² )</div>
+  <p>Es la distancia de Mahalanobis con la diagonal de la matriz de covarianzas. Tipificar es
+  indispensable porque la reflectancia de una misma cobertura cambia entre escenas: sin dividir por
+  la desviación, esa diferencia entre fechas pesaría más que la diferencia real entre coberturas.</p>
+  <div id="ejMagnitud"></div>
+</div>
+
+<div class="paso" id="p4">
+  <span class="num">PASO 4</span>
+  <h3>Segunda medida: la distancia de forma</h3>
+  <p>Mide la <strong>inclinación</strong> de la curva entre pares de bandas consecutivas, que es
+  donde se distingue un perfil de otro aunque el nivel sea parecido. Para cada uno de los cinco
+  pares se calcula el ángulo de la curva, y la distancia es la raíz de la suma de las diferencias
+  al cuadrado con la firma, cada una con peso 0,20.</p>
+  <div class="formula">ángulo del par = arctan2( R<sub>b2</sub> − R<sub>b1</sub> , λ<sub>b2</sub> − λ<sub>b1</sub> )<br>
+  forma = √( Σ<sub>pares</sub> 0,20 × ( ángulo del píxel − ángulo de la firma )² )</div>
+  <div id="ejForma"></div>
+  <div class="nota">Los cinco pares son B05–B06, B06–B07, B07–B8A, B8A–B11 y B11–B12. Es una
+  construcción propia del autor.</div>
+</div>
+
+<div class="paso" id="p5">
+  <span class="num">PASO 5</span>
+  <h3>Tercera medida: el ángulo espectral</h3>
+  <p>Mide la <strong>forma global</strong> del espectro: el ángulo entre el vector del píxel y el
+  vector de la firma, en las seis bandas.</p>
+  <div class="formula">ángulo = arctan2( √( ΣR² · ΣF² − (Σ R·F)² ) , Σ R·F )</div>
+  <p>Su propiedad es que <strong>no cambia cuando todo el espectro se multiplica por un mismo
+  factor</strong>, y por eso es estable frente a la iluminación de cada escena. A cambio, no
+  registra el nivel de reflectancia: un píxel mucho más oscuro con la misma forma del perfil
+  también da un ángulo pequeño. Las tres medidas se complementan por eso.</p>
+  <div id="ejAngulo"></div>
+</div>
+
+<div class="paso" id="p6">
+  <span class="num">PASO 6</span>
+  <h3>Los tres criterios se evalúan píxel a píxel</h3>
+  <p>Cada criterio produce un ráster de unos y ceros: uno donde el píxel queda por debajo de su
+  umbral, cero donde no. La conjunción se arma multiplicando los tres, y la máscara se construye
+  con <code>Con(condición, ráster de segmentos)</code>: el píxel conserva el identificador de su
+  segmento <strong>solo si cumple los tres criterios a la vez</strong>.</p>
+  <p>Como la decisión es por píxel y no por segmento, dentro de un mismo segmento puede haber
+  píxeles que cumplen y píxeles que no. Donde un píxel no cumple, queda un hueco dentro del
+  segmento.</p>
+  <div class="lienzos">
+    <div class="lienzo">
+      <h4>Los segmentos, antes de filtrar</h4>
+      <p>Las doce zonas de la escena.</p>
+      <canvas id="cvSeg2" width="360" height="360"></canvas>
+    </div>
+    <div class="lienzo">
+      <h4>La máscara, píxel a píxel</h4>
+      <p>Verde: el píxel cumple los tres criterios. Gris: no cumple. Los huecos quedan dentro de
+      los segmentos.</p>
+      <canvas id="cvMascara" width="360" height="360"></canvas>
+    </div>
+  </div>
+  <div class="nota">Esta es la razón de que la capa de candidatos esté formada por
+  <strong>fragmentos</strong> de segmento y no por segmentos completos: lo que se conserva es el
+  fragmento del segmento en el que las tres medidas del píxel quedan por debajo de su umbral.</div>
+</div>
+
+<div class="paso" id="p7">
+  <span class="num">PASO 7</span>
+  <h3>La vectorización: el contorno es el del píxel</h3>
+  <p>La máscara se convierte en polígonos con <code>RasterToPolygon</code> en modo
+  <code>NO_SIMPLIFY</code>. Sin simplificar, el polígono sigue el borde del píxel, de modo que su
+  contorno es escalonado: es el del <strong>fragmento seleccionado</strong>, no el del segmento
+  completo.</p>
+  <div class="lienzos">
+    <div class="lienzo">
+      <h4>Los polígonos que resultan</h4>
+      <p>Línea continua: el contorno del polígono. Línea punteada: el segmento completo, para
+      comparar.</p>
+      <canvas id="cvVector" width="360" height="360"></canvas>
+    </div>
+    <div class="lienzo">
+      <h4>El mismo resultado, sin el segmento de fondo</h4>
+      <p>Los fragmentos, ya como polígonos: pueden ser más que los segmentos de origen.</p>
+      <canvas id="cvVector2" width="360" height="360"></canvas>
+    </div>
+  </div>
+  <p>Cada polígono hereda el identificador de su segmento y, con él, los tres promedios del
+  segmento completo y una etiqueta que dice cuántos criterios cumple ese promedio. El área se
+  calcula en hectáreas.</p>
+  <div class="nota">El promedio por segmento se calcula con estadísticas zonales sobre el ráster
+  de segmentos completo, no sobre el fragmento: el polígono hereda el promedio de todo su
+  segmento.</div>
+</div>
+
+<h2 id="simulador">El simulador</h2>
+<p>Mueve los umbrales o cambia la firma de referencia y mira qué cambia en la máscara y en los
+polígonos. Haz clic en cualquier píxel para ver cómo se calculan sus tres medidas.</p>
+
+<div class="controles">
+  <h3>Juegos de umbrales</h3>
+  <div class="botones" id="presets"></div>
+  <div class="fila">
+    <label for="umMag">Magnitud tipificada</label>
+    <input type="range" id="umMag" min="0.5" max="11" step="0.01">
+    <span class="valor" id="umMagV"></span>
+  </div>
+  <div class="fila">
+    <label for="umForma">Forma (grados)</label>
+    <input type="range" id="umForma" min="0.5" max="15" step="0.01">
+    <span class="valor" id="umFormaV"></span>
+  </div>
+  <div class="fila">
+    <label for="umAng">Ángulo espectral (grados)</label>
+    <input type="range" id="umAng" min="0.5" max="7" step="0.01">
+    <span class="valor" id="umAngV"></span>
+  </div>
+  <p class="nota">El perfil por omisión del script es el del percentil 99. El percentil 95 es el
+  estricto. Los valores de la segunda selección son los que produjo las 734 unidades de la escena
+  de validación.</p>
+</div>
+
+<div class="controles">
+  <h3>La firma de referencia</h3>
+  <p style="font-size:14px;color:var(--suave);margin-top:0">Cambia el promedio de cada banda. La
+  desviación se mantiene como en el trabajo, y los ángulos de la firma se recalculan con el
+  promedio nuevo.</p>
+  <div id="firmaControles"></div>
+  <div class="botones"><button id="btnRestaurar">Restaurar la firma real</button></div>
+</div>
+
+<div class="cifras">
+  <div class="cifra"><div class="n" id="cPasa">0</div><div class="t">píxeles que cumplen los tres criterios</div></div>
+  <div class="cifra"><div class="n" id="cSeg">0</div><div class="t">segmentos de la escena</div></div>
+  <div class="cifra"><div class="n" id="cSegPasa">0</div><div class="t">segmentos con algún píxel que cumple</div></div>
+  <div class="cifra clave"><div class="n" id="cPol">0</div><div class="t">polígonos que resultan de vectorizar</div></div>
+</div>
+<p id="lectura" style="font-size:15px"></p>
+
+<div class="inspector">
+  <h3>El píxel seleccionado</h3>
+  <p style="font-size:14px;color:var(--suave);margin-top:0">Haz clic en un píxel de cualquiera de
+  los mapas. Las tres medidas se recalculan con los umbrales y la firma que tengas puestos.</p>
+  <div id="insp"></div>
+</div>
+
+</main>
+<footer>
+  Página de apoyo del manuscrito <em>Metodología para la detección y delimitación de los bosques
+  inundables dominados por Pterocarpus officinalis en la zona marino-costera continental de la
+  provincia de Bocas del Toro</em>. Las medidas, la firma y los umbrales son los del trabajo; la
+  escena del simulador usa píxeles reales de la data limpia y una segmentación emulada.
+</footer>
+
+<script>
+const D = {"bandas": ["B05", "B06", "B07", "B8A", "B11", "B12"], "longitudes": {"B05": 705.0, "B06": 740.0, "B07": 783.0, "B8A": 865.0, "B11": 1610.0, "B12": 2190.0}, "pares": [["B05", "B06", 705, 740], ["B06", "B07", 740, 783], ["B07", "B8A", 783, 865], ["B8A", "B11", 865, 1610], ["B11", "B12", 1610, 2190]], "peso": 0.2, "firma": {"B05": {"media": 1672.436335, "desv": 134.698485}, "B06": {"media": 3317.772449, "desv": 363.854531}, "B07": {"media": 4046.278097, "desv": 467.61895}, "B8A": {"media": 4390.884176, "desv": 485.989218}, "B11": {"media": 2536.304274, "desv": 223.448477}, "B12": {"media": 1642.325059, "desv": 117.915781}}, "angulos_firma": {"B05_B06": 88.78137368511891, "B06_B07": 86.62203945838644, "B07_B8A": 76.61522284086227, "B8A_B11": -68.11426605058493, "B11_B12": -57.02511142140533}, "pixeles": [[[1698.0, 3041.0, 3543.0, 3941.0, 2442.0, 1639.0], [1865.0, 3282.0, 3911.0, 4361.0, 2732.0, 1748.0], [1767.0, 3212.0, 3853.0, 4311.0, 2590.0, 1695.0], [1810.0, 3254.0, 3866.0, 4299.0, 2696.0, 1749.0], [1893.0, 3438.0, 4105.0, 4554.0, 2784.0, 1764.0], [1907.0, 3458.0, 4009.0, 4446.0, 2621.0, 1692.0], [1686.0, 3751.0, 4671.0, 5048.0, 2773.0, 1706.0], [1728.0, 3723.0, 4456.0, 4758.0, 2736.0, 1708.0], [1610.0, 3588.0, 4469.0, 4897.0, 2713.0, 1691.0], [1684.0, 3630.0, 4469.0, 4843.0, 2716.0, 1671.0], [1410.0, 2750.0, 3448.0, 3854.0, 2352.0, 1547.0], [1606.0, 3321.0, 4123.0, 4446.0, 2577.0, 1638.0], [1541.0, 3092.0, 3881.0, 4286.0, 2515.0, 1598.0], [1540.0, 3162.0, 4021.0, 4354.0, 2525.0, 1613.0], [1604.0, 2999.0, 3755.0, 4077.0, 2504.0, 1601.0], [1637.0, 3362.0, 4144.0, 4432.0, 2724.0, 1705.0], [1620.0, 3095.0, 3794.0, 4068.0, 2252.0, 1495.0], [1461.0, 2633.0, 3212.0, 3655.0, 2160.0, 1463.0], [1524.0, 2825.0, 3365.0, 3725.0, 2239.0, 1500.0], [1507.0, 2666.0, 3175.0, 3548.0, 2154.0, 1443.0], [1661.0, 3348.0, 4239.0, 4553.0, 2831.0, 1818.0], [1710.0, 3684.0, 4596.0, 4913.0, 2952.0, 1858.0], [1651.0, 3331.0, 4229.0, 4520.0, 2855.0, 1826.0], [1721.0, 3577.0, 4469.0, 4802.0, 2938.0, 1851.0]], [[1864.0, 3435.0, 4082.0, 4501.0, 2780.0, 1791.0], [1841.0, 3318.0, 3913.0, 4320.0, 2659.0, 1706.0], [1864.0, 3518.0, 4006.0, 4475.0, 2766.0, 1761.0], [1785.0, 3364.0, 3929.0, 4334.0, 2673.0, 1711.0], [1862.0, 3445.0, 4155.0, 4614.0, 2786.0, 1778.0], [1668.0, 3741.0, 4531.0, 4988.0, 2682.0, 1678.0], [1633.0, 3454.0, 4305.0, 4759.0, 2740.0, 1670.0], [1590.0, 3383.0, 4057.0, 4531.0, 2598.0, 1636.0], [1699.0, 3707.0, 4601.0, 4961.0, 2816.0, 1718.0], [1631.0, 3489.0, 4338.0, 4752.0, 2746.0, 1670.0], [1574.0, 3234.0, 3989.0, 4271.0, 2574.0, 1634.0], [1547.0, 3181.0, 4033.0, 4309.0, 2483.0, 1581.0], [1587.0, 3291.0, 4063.0, 4570.0, 2689.0, 1666.0], [1613.0, 3317.0, 4148.0, 4475.0, 2533.0, 1593.0], [1548.0, 3192.0, 4013.0, 4474.0, 2632.0, 1661.0], [1600.0, 3285.0, 4130.0, 4463.0, 2680.0, 1660.0], [1570.0, 2929.0, 3621.0, 4039.0, 2329.0, 1539.0], [1491.0, 2851.0, 3426.0, 3723.0, 2195.0, 1477.0], [1428.0, 2697.0, 3308.0, 3717.0, 2156.0, 1470.0], [1546.0, 2896.0, 3498.0, 3878.0, 2214.0, 1467.0], [1749.0, 3584.0, 4453.0, 4766.0, 2896.0, 1846.0], [1828.0, 3616.0, 4499.0, 4812.0, 2940.0, 1875.0], [1713.0, 3464.0, 4286.0, 4568.0, 2862.0, 1838.0], [1779.0, 3561.0, 4453.0, 4708.0, 2980.0, 1874.0]], [[1922.0, 3406.0, 4179.0, 4623.0, 2749.0, 1765.0], [1792.0, 3430.0, 4013.0, 4485.0, 2753.0, 1764.0], [1818.0, 3278.0, 3886.0, 4289.0, 2591.0, 1703.0], [1905.0, 3515.0, 4233.0, 4653.0, 2714.0, 1777.0], [1930.0, 3613.0, 4310.0, 4793.0, 2840.0, 1802.0], [1537.0, 3464.0, 4115.0, 4527.0, 2589.0, 1635.0], [1566.0, 3576.0, 4211.0, 4661.0, 2744.0, 1694.0], [1679.0, 3701.0, 4445.0, 4864.0, 2771.0, 1708.0], [1555.0, 3338.0, 4164.0, 4489.0, 2603.0, 1612.0], [1724.0, 3663.0, 4624.0, 4967.0, 2801.0, 1713.0], [1641.0, 3514.0, 4254.0, 4675.0, 2724.0, 1687.0], [1511.0, 3065.0, 3836.0, 4310.0, 2511.0, 1625.0], [1639.0, 3360.0, 4234.0, 4749.0, 2692.0, 1663.0], [1536.0, 3086.0, 3834.0, 4040.0, 2453.0, 1578.0], [1560.0, 3143.0, 4005.0, 4450.0, 2614.0, 1652.0], [1596.0, 3252.0, 4056.0, 4571.0, 2608.0, 1642.0], [1582.0, 3080.0, 3796.0, 3917.0, 2165.0, 1465.0], [1496.0, 2622.0, 3174.0, 3691.0, 2221.0, 1471.0], [1554.0, 2906.0, 3425.0, 3762.0, 2202.0, 1484.0], [1743.0, 3465.0, 4354.0, 4691.0, 2643.0, 1661.0], [1807.0, 3605.0, 4442.0, 4850.0, 2994.0, 1892.0], [1790.0, 3481.0, 4402.0, 4779.0, 2849.0, 1829.0], [1734.0, 3512.0, 4376.0, 4729.0, 2886.0, 1856.0], [1712.0, 3498.0, 4383.0, 4748.0, 2946.0, 1873.0]], [[1797.0, 3256.0, 3958.0, 4368.0, 2539.0, 1695.0], [1829.0, 3323.0, 3916.0, 4265.0, 2698.0, 1736.0], [1836.0, 3369.0, 3951.0, 4326.0, 2657.0, 1722.0], [1884.0, 3452.0, 4029.0, 4487.0, 2803.0, 1796.0], [1843.0, 3423.0, 4183.0, 4642.0, 2742.0, 1769.0], [1613.0, 3489.0, 4137.0, 4537.0, 2658.0, 1672.0], [1644.0, 3652.0, 4440.0, 4829.0, 2674.0, 1666.0], [1645.0, 3669.0, 4375.0, 4803.0, 2770.0, 1701.0], [1674.0, 3502.0, 4520.0, 4837.0, 2708.0, 1661.0], [1619.0, 3387.0, 4354.0, 4727.0, 2719.0, 1661.0], [1648.0, 3553.0, 4338.0, 4778.0, 2729.0, 1700.0], [1523.0, 3021.0, 3787.0, 4329.0, 2474.0, 1577.0], [1525.0, 3071.0, 3894.0, 4340.0, 2477.0, 1621.0], [1526.0, 3190.0, 4032.0, 4456.0, 2490.0, 1589.0], [1557.0, 3204.0, 3963.0, 4457.0, 2635.0, 1659.0], [1544.0, 3014.0, 3788.0, 4391.0, 2535.0, 1627.0], [1808.0, 3735.0, 4641.0, 5077.0, 2712.0, 1696.0], [1882.0, 3391.0, 4063.0, 4419.0, 2578.0, 1678.0], [1764.0, 3494.0, 4449.0, 4614.0, 2658.0, 1659.0], [1976.0, 3678.0, 4393.0, 4723.0, 2683.0, 1709.0], [1718.0, 3499.0, 4455.0, 4880.0, 2781.0, 1752.0], [1673.0, 3486.0, 4227.0, 4765.0, 2647.0, 1704.0], [1717.0, 3510.0, 4428.0, 4793.0, 2927.0, 1837.0], [1679.0, 3265.0, 4083.0, 4438.0, 2800.0, 1793.0]], [[1873.0, 3474.0, 4058.0, 4541.0, 2796.0, 1802.0], [1919.0, 3548.0, 4201.0, 4621.0, 2827.0, 1815.0], [1815.0, 3379.0, 4080.0, 4553.0, 2753.0, 1773.0], [1805.0, 3320.0, 3972.0, 4349.0, 2646.0, 1696.0], [1641.0, 3224.0, 3977.0, 4266.0, 2484.0, 1630.0], [1779.0, 3381.0, 4182.0, 4367.0, 2556.0, 1668.0], [1631.0, 3465.0, 4264.0, 4668.0, 2718.0, 1676.0], [1640.0, 3549.0, 4489.0, 4822.0, 2742.0, 1681.0], [1638.0, 3440.0, 4089.0, 4482.0, 2542.0, 1625.0], [1657.0, 3599.0, 4450.0, 4884.0, 2745.0, 1683.0], [1609.0, 3261.0, 4127.0, 4452.0, 2711.0, 1658.0], [1495.0, 2988.0, 3832.0, 4221.0, 2422.0, 1564.0], [1430.0, 2784.0, 3520.0, 3819.0, 2288.0, 1508.0], [1612.0, 3449.0, 4381.0, 4904.0, 2616.0, 1658.0], [1564.0, 3109.0, 3795.0, 4262.0, 2614.0, 1649.0], [1572.0, 3245.0, 4053.0, 4245.0, 2564.0, 1629.0], [1796.0, 3243.0, 4065.0, 4338.0, 2563.0, 1648.0], [1759.0, 3675.0, 4458.0, 4848.0, 2719.0, 1701.0], [1833.0, 3657.0, 4508.0, 4854.0, 2548.0, 1630.0], [1699.0, 3621.0, 4523.0, 4945.0, 2910.0, 1775.0], [1665.0, 3415.0, 4253.0, 4816.0, 2755.0, 1765.0], [1727.0, 3577.0, 4500.0, 4945.0, 2808.0, 1774.0], [1747.0, 3779.0, 4831.0, 5176.0, 3005.0, 1853.0], [1804.0, 3827.0, 4691.0, 5134.0, 2955.0, 1807.0]], [[1889.0, 3507.0, 4302.0, 4634.0, 2646.0, 1733.0], [1848.0, 3436.0, 4006.0, 4417.0, 2729.0, 1755.0], [1757.0, 3137.0, 3667.0, 4150.0, 2569.0, 1673.0], [1655.0, 3258.0, 4022.0, 4258.0, 2503.0, 1621.0], [1682.0, 3311.0, 3905.0, 4258.0, 2454.0, 1610.0], [1729.0, 3490.0, 4253.0, 4591.0, 2602.0, 1682.0], [1685.0, 3296.0, 3996.0, 4233.0, 2494.0, 1612.0], [1557.0, 3363.0, 4181.0, 4538.0, 2568.0, 1633.0], [1588.0, 3392.0, 4101.0, 4526.0, 2622.0, 1658.0], [1637.0, 3379.0, 4106.0, 4460.0, 2651.0, 1672.0], [1553.0, 3572.0, 4076.0, 4554.0, 2648.0, 1649.0], [1654.0, 3578.0, 4505.0, 4860.0, 2780.0, 1695.0], [1570.0, 3178.0, 3978.0, 4386.0, 2532.0, 1620.0], [1578.0, 3139.0, 3922.0, 4158.0, 2533.0, 1599.0], [1610.0, 3411.0, 4227.0, 4537.0, 2721.0, 1685.0], [1572.0, 3232.0, 4046.0, 4352.0, 2550.0, 1611.0], [1800.0, 3553.0, 4461.0, 4762.0, 2622.0, 1663.0], [1857.0, 3728.0, 4597.0, 4905.0, 2629.0, 1656.0], [1675.0, 3555.0, 4315.0, 4823.0, 2816.0, 1763.0], [1698.0, 3508.0, 4317.0, 4768.0, 2829.0, 1776.0], [1765.0, 3666.0, 4629.0, 5113.0, 2906.0, 1815.0], [1844.0, 4074.0, 5056.0, 5544.0, 3043.0, 1848.0], [1676.0, 3421.0, 4261.0, 4444.0, 2709.0, 1737.0], [1715.0, 3720.0, 4687.0, 5066.0, 2900.0, 1808.0]], [[1735.0, 3115.0, 3680.0, 4102.0, 2511.0, 1650.0], [1885.0, 3637.0, 4341.0, 4787.0, 2849.0, 1827.0], [1680.0, 3241.0, 3913.0, 4277.0, 2458.0, 1619.0], [1711.0, 3248.0, 3922.0, 4169.0, 2599.0, 1676.0], [1639.0, 3312.0, 4133.0, 4352.0, 2545.0, 1652.0], [1719.0, 3601.0, 4503.0, 4704.0, 2653.0, 1682.0], [1745.0, 3209.0, 3749.0, 4104.0, 2478.0, 1625.0], [1671.0, 3321.0, 3964.0, 4380.0, 2511.0, 1644.0], [1611.0, 3393.0, 4226.0, 4633.0, 2666.0, 1642.0], [1615.0, 3472.0, 4236.0, 4617.0, 2683.0, 1662.0], [1675.0, 3728.0, 4400.0, 4859.0, 2786.0, 1711.0], [1618.0, 3587.0, 4476.0, 4803.0, 2674.0, 1662.0], [1537.0, 3221.0, 4156.0, 4554.0, 2391.0, 1553.0], [1621.0, 3352.0, 4186.0, 4450.0, 2672.0, 1662.0], [1457.0, 2868.0, 3613.0, 4060.0, 2379.0, 1550.0], [1586.0, 3253.0, 4041.0, 4399.0, 2613.0, 1644.0], [1814.0, 3594.0, 4432.0, 4828.0, 2606.0, 1650.0], [1665.0, 3444.0, 4130.0, 4642.0, 2850.0, 1760.0], [1745.0, 3679.0, 4417.0, 4901.0, 2879.0, 1796.0], [1783.0, 3887.0, 4963.0, 5266.0, 3031.0, 1820.0], [1744.0, 3617.0, 4596.0, 4818.0, 2885.0, 1785.0], [1690.0, 3338.0, 4108.0, 4462.0, 2701.0, 1729.0], [1898.0, 4053.0, 4659.0, 5344.0, 3049.0, 1868.0], [1800.0, 3901.0, 4678.0, 5008.0, 2811.0, 1767.0]], [[1875.0, 3444.0, 4112.0, 4621.0, 2793.0, 1782.0], [1667.0, 3380.0, 4167.0, 4532.0, 2555.0, 1651.0], [1684.0, 3545.0, 4388.0, 4605.0, 2588.0, 1645.0], [1737.0, 3538.0, 4255.0, 4571.0, 2577.0, 1666.0], [1651.0, 3376.0, 4120.0, 4400.0, 2514.0, 1619.0], [1739.0, 3356.0, 4101.0, 4442.0, 2554.0, 1638.0], [1709.0, 3361.0, 4098.0, 4349.0, 2572.0, 1646.0], [1822.0, 3314.0, 4040.0, 4319.0, 2555.0, 1668.0], [1739.0, 3420.0, 4254.0, 4460.0, 2545.0, 1653.0], [1585.0, 3372.0, 4376.0, 4819.0, 2736.0, 1706.0], [1493.0, 3079.0, 3867.0, 4242.0, 2553.0, 1615.0], [1551.0, 3177.0, 4020.0, 4422.0, 2697.0, 1656.0], [1662.0, 3275.0, 4007.0, 4361.0, 2615.0, 1726.0], [1627.0, 3371.0, 4074.0, 4367.0, 2537.0, 1643.0], [1545.0, 3343.0, 4156.0, 4513.0, 2662.0, 1652.0], [1496.0, 3078.0, 3856.0, 4125.0, 2469.0, 1583.0], [1718.0, 3674.0, 4547.0, 4916.0, 2889.0, 1794.0], [1806.0, 3828.0, 4757.0, 5102.0, 3005.0, 1839.0], [1732.0, 3458.0, 4282.0, 4635.0, 2776.0, 1755.0], [1668.0, 3532.0, 4389.0, 4795.0, 2839.0, 1781.0], [1742.0, 3611.0, 4374.0, 4861.0, 2833.0, 1744.0], [1863.0, 3921.0, 5166.0, 5371.0, 3013.0, 1846.0], [1683.0, 3541.0, 4520.0, 4769.0, 2800.0, 1758.0], [1703.0, 3566.0, 4399.0, 4853.0, 2870.0, 1784.0]], [[1710.0, 3536.0, 4334.0, 4584.0, 2608.0, 1663.0], [1678.0, 3389.0, 4109.0, 4397.0, 2531.0, 1638.0], [1741.0, 3283.0, 4006.0, 4289.0, 2531.0, 1682.0], [1688.0, 3535.0, 4230.0, 4587.0, 2573.0, 1650.0], [1728.0, 3246.0, 3969.0, 4202.0, 2534.0, 1675.0], [1724.0, 3416.0, 4185.0, 4595.0, 2539.0, 1636.0], [1716.0, 3345.0, 3923.0, 4341.0, 2571.0, 1675.0], [1682.0, 3318.0, 4166.0, 4453.0, 2558.0, 1664.0], [1716.0, 3226.0, 3881.0, 4160.0, 2444.0, 1612.0], [1631.0, 3331.0, 4064.0, 4317.0, 2545.0, 1644.0], [1697.0, 3528.0, 4424.0, 4843.0, 2679.0, 1710.0], [1672.0, 3303.0, 4027.0, 4439.0, 2555.0, 1685.0], [1637.0, 3284.0, 4051.0, 4480.0, 2502.0, 1660.0], [1792.0, 3565.0, 4253.0, 4445.0, 2692.0, 1731.0], [1620.0, 3181.0, 4049.0, 4433.0, 2572.0, 1653.0], [1663.0, 3287.0, 4152.0, 4376.0, 2521.0, 1692.0], [1680.0, 3255.0, 4225.0, 4399.0, 2648.0, 1733.0], [1637.0, 3397.0, 4413.0, 4718.0, 2812.0, 1762.0], [1757.0, 3726.0, 4706.0, 4862.0, 2897.0, 1799.0], [1759.0, 3908.0, 4762.0, 5069.0, 2820.0, 1782.0], [1677.0, 3498.0, 4412.0, 4649.0, 2785.0, 1751.0], [1741.0, 3529.0, 4518.0, 4891.0, 2725.0, 1739.0], [1664.0, 3506.0, 4287.0, 4685.0, 2798.0, 1751.0], [1794.0, 3838.0, 4834.0, 4990.0, 3031.0, 1866.0]], [[1682.0, 3283.0, 4116.0, 4381.0, 2431.0, 1597.0], [1660.0, 3363.0, 4115.0, 4424.0, 2536.0, 1643.0], [1762.0, 3385.0, 3963.0, 4413.0, 2568.0, 1670.0], [1691.0, 3281.0, 4009.0, 4210.0, 2493.0, 1613.0], [1751.0, 3533.0, 4309.0, 4539.0, 2600.0, 1662.0], [1747.0, 3154.0, 3895.0, 4077.0, 2512.0, 1653.0], [1641.0, 3203.0, 4029.0, 4314.0, 2433.0, 1587.0], [1703.0, 3382.0, 4134.0, 4334.0, 2477.0, 1591.0], [1720.0, 3300.0, 4125.0, 4351.0, 2478.0, 1631.0], [1753.0, 3176.0, 3812.0, 4141.0, 2463.0, 1638.0], [1646.0, 3106.0, 3819.0, 4032.0, 2461.0, 1639.0], [1772.0, 3496.0, 4204.0, 4559.0, 2671.0, 1700.0], [1615.0, 3279.0, 4183.0, 4324.0, 2470.0, 1660.0], [1734.0, 3316.0, 4027.0, 4372.0, 2557.0, 1685.0], [1710.0, 3678.0, 4705.0, 4941.0, 2799.0, 1745.0], [1697.0, 3854.0, 4843.0, 5063.0, 2790.0, 1777.0], [1585.0, 3197.0, 3870.0, 4287.0, 2495.0, 1644.0], [1697.0, 3415.0, 4269.0, 4782.0, 2832.0, 1754.0], [1692.0, 3630.0, 4422.0, 4845.0, 2914.0, 1792.0], [1715.0, 3554.0, 4070.0, 4707.0, 2682.0, 1680.0], [1740.0, 3501.0, 4421.0, 4730.0, 2781.0, 1786.0], [1664.0, 3568.0, 4296.0, 4900.0, 2747.0, 1743.0], [1594.0, 3128.0, 4071.0, 4415.0, 2675.0, 1710.0], [1713.0, 3501.0, 4406.0, 4777.0, 2801.0, 1778.0]], [[1854.0, 3652.0, 4560.0, 4852.0, 2763.0, 1720.0], [1815.0, 3608.0, 4495.0, 4821.0, 2737.0, 1722.0], [1737.0, 3432.0, 4241.0, 4518.0, 2542.0, 1639.0], [1747.0, 3409.0, 4198.0, 4458.0, 2573.0, 1661.0], [1641.0, 3224.0, 3977.0, 4266.0, 2484.0, 1630.0], [1779.0, 3381.0, 4182.0, 4367.0, 2556.0, 1668.0], [1655.0, 3258.0, 4022.0, 4258.0, 2503.0, 1621.0], [1682.0, 3311.0, 3905.0, 4258.0, 2454.0, 1610.0], [1729.0, 3490.0, 4253.0, 4591.0, 2602.0, 1682.0], [1587.0, 2976.0, 3440.0, 3871.0, 2381.0, 1645.0], [1652.0, 3289.0, 4051.0, 4424.0, 2564.0, 1685.0], [1678.0, 3360.0, 4206.0, 4426.0, 2536.0, 1693.0], [1676.0, 3370.0, 4125.0, 4476.0, 2669.0, 1751.0], [1660.0, 3140.0, 4025.0, 4410.0, 2602.0, 1677.0], [1646.0, 3167.0, 3912.0, 4196.0, 2475.0, 1627.0], [1647.0, 3470.0, 4406.0, 4913.0, 2654.0, 1687.0], [1705.0, 3137.0, 3668.0, 4087.0, 2497.0, 1652.0], [1649.0, 3315.0, 3961.0, 4344.0, 2534.0, 1635.0], [1737.0, 3746.0, 4653.0, 4925.0, 2930.0, 1805.0], [1558.0, 3057.0, 3937.0, 4268.0, 2563.0, 1697.0], [1713.0, 3588.0, 4475.0, 4997.0, 2948.0, 1832.0], [1734.0, 3433.0, 4293.0, 4644.0, 2821.0, 1770.0], [1633.0, 3195.0, 3886.0, 4346.0, 2658.0, 1704.0], [1646.0, 3339.0, 4083.0, 4687.0, 2617.0, 1662.0]], [[1847.0, 3844.0, 4651.0, 5047.0, 2772.0, 1713.0], [1785.0, 3528.0, 4445.0, 4745.0, 2720.0, 1693.0], [1780.0, 3649.0, 4524.0, 4816.0, 2665.0, 1683.0], [1831.0, 3575.0, 4292.0, 4630.0, 2677.0, 1696.0], [1685.0, 3296.0, 3996.0, 4233.0, 2494.0, 1612.0], [1680.0, 3241.0, 3913.0, 4277.0, 2458.0, 1619.0], [1711.0, 3248.0, 3922.0, 4169.0, 2599.0, 1676.0], [1639.0, 3312.0, 4133.0, 4352.0, 2545.0, 1652.0], [1627.0, 3049.0, 3778.0, 3996.0, 2505.0, 1667.0], [1701.0, 3227.0, 3966.0, 4192.0, 2530.0, 1666.0], [1614.0, 3128.0, 3960.0, 4390.0, 2502.0, 1678.0], [1605.0, 3251.0, 3798.0, 4189.0, 2439.0, 1647.0], [1555.0, 2840.0, 3440.0, 3709.0, 2351.0, 1588.0], [1632.0, 3508.0, 4454.0, 4888.0, 2676.0, 1719.0], [1630.0, 3294.0, 4094.0, 4485.0, 2586.0, 1667.0], [1570.0, 3145.0, 4025.0, 4260.0, 2425.0, 1616.0], [1669.0, 3467.0, 4265.0, 4660.0, 2685.0, 1718.0], [1685.0, 3216.0, 3827.0, 4250.0, 2558.0, 1685.0], [1710.0, 3386.0, 4174.0, 4461.0, 2664.0, 1715.0], [1772.0, 3782.0, 4882.0, 5119.0, 2926.0, 1836.0], [1718.0, 3499.0, 4455.0, 4880.0, 2781.0, 1752.0], [1673.0, 3486.0, 4227.0, 4765.0, 2647.0, 1704.0], [1699.0, 3621.0, 4523.0, 4945.0, 2910.0, 1775.0], [1665.0, 3415.0, 4253.0, 4816.0, 2755.0, 1765.0]], [[1769.0, 3577.0, 4361.0, 4747.0, 2654.0, 1650.0], [1759.0, 3644.0, 4504.0, 4877.0, 2689.0, 1707.0], [1844.0, 3842.0, 4676.0, 4986.0, 2710.0, 1681.0], [1773.0, 3709.0, 4529.0, 5063.0, 2742.0, 1709.0], [1823.0, 3765.0, 4730.0, 5008.0, 2746.0, 1711.0], [1793.0, 3691.0, 4464.0, 4943.0, 2736.0, 1724.0], [1813.0, 3673.0, 4499.0, 4846.0, 2693.0, 1693.0], [1661.0, 3454.0, 4403.0, 4816.0, 2733.0, 1716.0], [1634.0, 3295.0, 4082.0, 4553.0, 2628.0, 1667.0], [1637.0, 3345.0, 4052.0, 4655.0, 2631.0, 1694.0], [1658.0, 3421.0, 4161.0, 4533.0, 2644.0, 1718.0], [1690.0, 3298.0, 3937.0, 4378.0, 2590.0, 1703.0], [1632.0, 3250.0, 4211.0, 4596.0, 2630.0, 1671.0], [1662.0, 3275.0, 4007.0, 4361.0, 2615.0, 1726.0], [1627.0, 3371.0, 4074.0, 4367.0, 2537.0, 1643.0], [1697.0, 3528.0, 4424.0, 4843.0, 2679.0, 1710.0], [1672.0, 3303.0, 4027.0, 4439.0, 2555.0, 1685.0], [1637.0, 3284.0, 4051.0, 4480.0, 2502.0, 1660.0], [1792.0, 3565.0, 4253.0, 4445.0, 2692.0, 1731.0], [1620.0, 3181.0, 4049.0, 4433.0, 2572.0, 1653.0], [1727.0, 3577.0, 4500.0, 4945.0, 2808.0, 1774.0], [1747.0, 3779.0, 4831.0, 5176.0, 3005.0, 1853.0], [1804.0, 3827.0, 4691.0, 5134.0, 2955.0, 1807.0], [1675.0, 3555.0, 4315.0, 4823.0, 2816.0, 1763.0]], [[1765.0, 3657.0, 4412.0, 4907.0, 2649.0, 1676.0], [1830.0, 3843.0, 4817.0, 5117.0, 2770.0, 1730.0], [1769.0, 3499.0, 4266.0, 4562.0, 2606.0, 1664.0], [1794.0, 3549.0, 4370.0, 4718.0, 2673.0, 1689.0], [1888.0, 3830.0, 4804.0, 5140.0, 2780.0, 1754.0], [1803.0, 3680.0, 4339.0, 4852.0, 2652.0, 1657.0], [1797.0, 3615.0, 4543.0, 4825.0, 2660.0, 1660.0], [1833.0, 3602.0, 4509.0, 4835.0, 2724.0, 1700.0], [1663.0, 3287.0, 4152.0, 4376.0, 2521.0, 1692.0], [1680.0, 3255.0, 4225.0, 4399.0, 2648.0, 1733.0], [1646.0, 3106.0, 3819.0, 4032.0, 2461.0, 1639.0], [1772.0, 3496.0, 4204.0, 4559.0, 2671.0, 1700.0], [1615.0, 3279.0, 4183.0, 4324.0, 2470.0, 1660.0], [1734.0, 3316.0, 4027.0, 4372.0, 2557.0, 1685.0], [1710.0, 3678.0, 4705.0, 4941.0, 2799.0, 1745.0], [1697.0, 3854.0, 4843.0, 5063.0, 2790.0, 1777.0], [1585.0, 3197.0, 3870.0, 4287.0, 2495.0, 1644.0], [1587.0, 2976.0, 3440.0, 3871.0, 2381.0, 1645.0], [1652.0, 3289.0, 4051.0, 4424.0, 2564.0, 1685.0], [1683.0, 3638.0, 4615.0, 4739.0, 2732.0, 1682.0], [1696.0, 3662.0, 4500.0, 4718.0, 2750.0, 1698.0], [1598.0, 3276.0, 4071.0, 4497.0, 2551.0, 1626.0], [1596.0, 3023.0, 3726.0, 4223.0, 2542.0, 1623.0], [1698.0, 3508.0, 4317.0, 4768.0, 2829.0, 1776.0]], [[1908.0, 3819.0, 4642.0, 5024.0, 2687.0, 1699.0], [1795.0, 3541.0, 4397.0, 4676.0, 2657.0, 1679.0], [1796.0, 3624.0, 4558.0, 4869.0, 2694.0, 1689.0], [1852.0, 3622.0, 4313.0, 4789.0, 2695.0, 1692.0], [1829.0, 3836.0, 4664.0, 5064.0, 2731.0, 1692.0], [1793.0, 3657.0, 4417.0, 4827.0, 2692.0, 1701.0], [1749.0, 3460.0, 4108.0, 4583.0, 2609.0, 1638.0], [1806.0, 3575.0, 4518.0, 4816.0, 2751.0, 1731.0], [1678.0, 3360.0, 4206.0, 4426.0, 2536.0, 1693.0], [1676.0, 3370.0, 4125.0, 4476.0, 2669.0, 1751.0], [1660.0, 3140.0, 4025.0, 4410.0, 2602.0, 1677.0], [1646.0, 3167.0, 3912.0, 4196.0, 2475.0, 1627.0], [1647.0, 3470.0, 4406.0, 4913.0, 2654.0, 1687.0], [1705.0, 3137.0, 3668.0, 4087.0, 2497.0, 1652.0], [1649.0, 3315.0, 3961.0, 4344.0, 2534.0, 1635.0], [1627.0, 3049.0, 3778.0, 3996.0, 2505.0, 1667.0], [1701.0, 3227.0, 3966.0, 4192.0, 2530.0, 1666.0], [1614.0, 3128.0, 3960.0, 4390.0, 2502.0, 1678.0], [1713.0, 3659.0, 4495.0, 4832.0, 2649.0, 1661.0], [1615.0, 3336.0, 4205.0, 4625.0, 2515.0, 1607.0], [1783.0, 3526.0, 4370.0, 4728.0, 2772.0, 1723.0], [1626.0, 3457.0, 4026.0, 4370.0, 2572.0, 1599.0], [1733.0, 3544.0, 4381.0, 4671.0, 2745.0, 1695.0], [1505.0, 2936.0, 3533.0, 3780.0, 2388.0, 1547.0]], [[1812.0, 3536.0, 4239.0, 4646.0, 2634.0, 1665.0], [1824.0, 3789.0, 4642.0, 4997.0, 2744.0, 1733.0], [1780.0, 3591.0, 4388.0, 4850.0, 2733.0, 1707.0], [1840.0, 3815.0, 4758.0, 5062.0, 2710.0, 1694.0], [1756.0, 3537.0, 4343.0, 4714.0, 2679.0, 1690.0], [1866.0, 3779.0, 4692.0, 5004.0, 2741.0, 1701.0], [1797.0, 3722.0, 4519.0, 4928.0, 2677.0, 1674.0], [1766.0, 3729.0, 4525.0, 5027.0, 2740.0, 1715.0], [1871.0, 3754.0, 4589.0, 5016.0, 2707.0, 1676.0], [1605.0, 3251.0, 3798.0, 4189.0, 2439.0, 1647.0], [1555.0, 2840.0, 3440.0, 3709.0, 2351.0, 1588.0], [1632.0, 3508.0, 4454.0, 4888.0, 2676.0, 1719.0], [1630.0, 3294.0, 4094.0, 4485.0, 2586.0, 1667.0], [1570.0, 3145.0, 4025.0, 4260.0, 2425.0, 1616.0], [1669.0, 3467.0, 4265.0, 4660.0, 2685.0, 1718.0], [1685.0, 3216.0, 3827.0, 4250.0, 2558.0, 1685.0], [1701.0, 3545.0, 4483.0, 4876.0, 2640.0, 1652.0], [1617.0, 3300.0, 4131.0, 4551.0, 2607.0, 1633.0], [1661.0, 3305.0, 4115.0, 4457.0, 2605.0, 1647.0], [1749.0, 3607.0, 4418.0, 4796.0, 2760.0, 1716.0], [1672.0, 3447.0, 4253.0, 4758.0, 2619.0, 1644.0], [1634.0, 3433.0, 4303.0, 4795.0, 2650.0, 1668.0], [1598.0, 3024.0, 3845.0, 4257.0, 2476.0, 1606.0], [1709.0, 3393.0, 4243.0, 4627.0, 2684.0, 1692.0]], [[1768.0, 3520.0, 4422.0, 4773.0, 2686.0, 1691.0], [1799.0, 3668.0, 4633.0, 4910.0, 2709.0, 1691.0], [1869.0, 3548.0, 4274.0, 4664.0, 2639.0, 1683.0], [1833.0, 3756.0, 4569.0, 4901.0, 2682.0, 1699.0], [1854.0, 3652.0, 4560.0, 4852.0, 2763.0, 1720.0], [1815.0, 3608.0, 4495.0, 4821.0, 2737.0, 1722.0], [1847.0, 3844.0, 4651.0, 5047.0, 2772.0, 1713.0], [1785.0, 3528.0, 4445.0, 4745.0, 2720.0, 1693.0], [1780.0, 3649.0, 4524.0, 4816.0, 2665.0, 1683.0], [1710.0, 3386.0, 4174.0, 4461.0, 2664.0, 1715.0], [1661.0, 3454.0, 4403.0, 4816.0, 2733.0, 1716.0], [1634.0, 3295.0, 4082.0, 4553.0, 2628.0, 1667.0], [1637.0, 3345.0, 4052.0, 4655.0, 2631.0, 1694.0], [1658.0, 3421.0, 4161.0, 4533.0, 2644.0, 1718.0], [1690.0, 3298.0, 3937.0, 4378.0, 2590.0, 1703.0], [1639.0, 3563.0, 4301.0, 4524.0, 2554.0, 1603.0], [1698.0, 3314.0, 4168.0, 4705.0, 2615.0, 1655.0], [1625.0, 3381.0, 4319.0, 4407.0, 2608.0, 1613.0], [1682.0, 3594.0, 4429.0, 4623.0, 2733.0, 1685.0], [1654.0, 3277.0, 3871.0, 4236.0, 2496.0, 1596.0], [1718.0, 3707.0, 4515.0, 4952.0, 2780.0, 1706.0], [1654.0, 3286.0, 4082.0, 4504.0, 2653.0, 1663.0], [1629.0, 3444.0, 4201.0, 4547.0, 2626.0, 1651.0], [1638.0, 3486.0, 4217.0, 4610.0, 2596.0, 1639.0]], [[2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [1831.0, 3575.0, 4292.0, 4630.0, 2677.0, 1696.0], [1769.0, 3577.0, 4361.0, 4747.0, 2654.0, 1650.0], [1759.0, 3644.0, 4504.0, 4877.0, 2689.0, 1707.0], [1844.0, 3842.0, 4676.0, 4986.0, 2710.0, 1681.0], [1773.0, 3709.0, 4529.0, 5063.0, 2742.0, 1709.0], [1823.0, 3765.0, 4730.0, 5008.0, 2746.0, 1711.0], [1793.0, 3691.0, 4464.0, 4943.0, 2736.0, 1724.0], [1813.0, 3673.0, 4499.0, 4846.0, 2693.0, 1693.0], [1765.0, 3657.0, 4412.0, 4907.0, 2649.0, 1676.0], [1632.0, 3250.0, 4211.0, 4596.0, 2630.0, 1671.0], [1662.0, 3275.0, 4007.0, 4361.0, 2615.0, 1726.0], [1627.0, 3371.0, 4074.0, 4367.0, 2537.0, 1643.0], [1624.0, 3234.0, 3993.0, 4473.0, 2514.0, 1608.0], [1551.0, 3116.0, 4013.0, 4319.0, 2452.0, 1584.0], [1638.0, 3321.0, 4193.0, 4467.0, 2539.0, 1610.0], [1649.0, 3395.0, 4137.0, 4426.0, 2575.0, 1638.0], [1512.0, 2958.0, 3704.0, 3985.0, 2367.0, 1552.0], [1635.0, 3301.0, 4093.0, 4519.0, 2640.0, 1669.0], [1679.0, 3493.0, 4083.0, 4418.0, 2694.0, 1687.0], [1619.0, 3255.0, 3963.0, 4365.0, 2523.0, 1622.0], [1553.0, 2861.0, 3597.0, 4063.0, 2501.0, 1634.0], [1501.0, 2961.0, 3649.0, 4112.0, 2378.0, 1566.0], [1675.0, 3390.0, 4127.0, 4686.0, 2670.0, 1681.0]], [[2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [1830.0, 3843.0, 4817.0, 5117.0, 2770.0, 1730.0], [1769.0, 3499.0, 4266.0, 4562.0, 2606.0, 1664.0], [1794.0, 3549.0, 4370.0, 4718.0, 2673.0, 1689.0], [1888.0, 3830.0, 4804.0, 5140.0, 2780.0, 1754.0], [1803.0, 3680.0, 4339.0, 4852.0, 2652.0, 1657.0], [1797.0, 3615.0, 4543.0, 4825.0, 2660.0, 1660.0], [1833.0, 3602.0, 4509.0, 4835.0, 2724.0, 1700.0], [1697.0, 3528.0, 4424.0, 4843.0, 2679.0, 1710.0], [1701.0, 3741.0, 4425.0, 4865.0, 2605.0, 1627.0], [1626.0, 3620.0, 4334.0, 4651.0, 2631.0, 1651.0], [1640.0, 3298.0, 4195.0, 4597.0, 2584.0, 1650.0], [1655.0, 3508.0, 4303.0, 4612.0, 2662.0, 1668.0], [1683.0, 3638.0, 4615.0, 4739.0, 2732.0, 1682.0], [1696.0, 3662.0, 4500.0, 4718.0, 2750.0, 1698.0], [1598.0, 3276.0, 4071.0, 4497.0, 2551.0, 1626.0], [1596.0, 3023.0, 3726.0, 4223.0, 2542.0, 1623.0], [1713.0, 3659.0, 4495.0, 4832.0, 2649.0, 1661.0], [1615.0, 3336.0, 4205.0, 4625.0, 2515.0, 1607.0], [1783.0, 3526.0, 4370.0, 4728.0, 2772.0, 1723.0], [1626.0, 3457.0, 4026.0, 4370.0, 2572.0, 1599.0], [1733.0, 3544.0, 4381.0, 4671.0, 2745.0, 1695.0]], [[2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [1908.0, 3819.0, 4642.0, 5024.0, 2687.0, 1699.0], [1795.0, 3541.0, 4397.0, 4676.0, 2657.0, 1679.0], [1796.0, 3624.0, 4558.0, 4869.0, 2694.0, 1689.0], [1852.0, 3622.0, 4313.0, 4789.0, 2695.0, 1692.0], [1829.0, 3836.0, 4664.0, 5064.0, 2731.0, 1692.0], [1793.0, 3657.0, 4417.0, 4827.0, 2692.0, 1701.0], [1505.0, 2936.0, 3533.0, 3780.0, 2388.0, 1547.0], [1701.0, 3545.0, 4483.0, 4876.0, 2640.0, 1652.0], [1617.0, 3300.0, 4131.0, 4551.0, 2607.0, 1633.0], [1661.0, 3305.0, 4115.0, 4457.0, 2605.0, 1647.0], [1749.0, 3607.0, 4418.0, 4796.0, 2760.0, 1716.0], [1672.0, 3447.0, 4253.0, 4758.0, 2619.0, 1644.0], [1634.0, 3433.0, 4303.0, 4795.0, 2650.0, 1668.0], [1598.0, 3024.0, 3845.0, 4257.0, 2476.0, 1606.0], [1709.0, 3393.0, 4243.0, 4627.0, 2684.0, 1692.0], [1639.0, 3563.0, 4301.0, 4524.0, 2554.0, 1603.0], [1698.0, 3314.0, 4168.0, 4705.0, 2615.0, 1655.0], [1625.0, 3381.0, 4319.0, 4407.0, 2608.0, 1613.0], [1682.0, 3594.0, 4429.0, 4623.0, 2733.0, 1685.0], [1654.0, 3277.0, 3871.0, 4236.0, 2496.0, 1596.0]], [[2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [1749.0, 3460.0, 4108.0, 4583.0, 2609.0, 1638.0], [1806.0, 3575.0, 4518.0, 4816.0, 2751.0, 1731.0], [1812.0, 3536.0, 4239.0, 4646.0, 2634.0, 1665.0], [1824.0, 3789.0, 4642.0, 4997.0, 2744.0, 1733.0], [1780.0, 3591.0, 4388.0, 4850.0, 2733.0, 1707.0], [1718.0, 3707.0, 4515.0, 4952.0, 2780.0, 1706.0], [1654.0, 3286.0, 4082.0, 4504.0, 2653.0, 1663.0], [1629.0, 3444.0, 4201.0, 4547.0, 2626.0, 1651.0], [1638.0, 3486.0, 4217.0, 4610.0, 2596.0, 1639.0], [1624.0, 3234.0, 3993.0, 4473.0, 2514.0, 1608.0], [1551.0, 3116.0, 4013.0, 4319.0, 2452.0, 1584.0], [1638.0, 3321.0, 4193.0, 4467.0, 2539.0, 1610.0], [1649.0, 3395.0, 4137.0, 4426.0, 2575.0, 1638.0], [1512.0, 2958.0, 3704.0, 3985.0, 2367.0, 1552.0], [1635.0, 3301.0, 4093.0, 4519.0, 2640.0, 1669.0], [1679.0, 3493.0, 4083.0, 4418.0, 2694.0, 1687.0], [1619.0, 3255.0, 3963.0, 4365.0, 2523.0, 1622.0], [1553.0, 2861.0, 3597.0, 4063.0, 2501.0, 1634.0], [1501.0, 2961.0, 3649.0, 4112.0, 2378.0, 1566.0]], [[2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [1840.0, 3815.0, 4758.0, 5062.0, 2710.0, 1694.0], [1756.0, 3537.0, 4343.0, 4714.0, 2679.0, 1690.0], [1866.0, 3779.0, 4692.0, 5004.0, 2741.0, 1701.0], [1675.0, 3390.0, 4127.0, 4686.0, 2670.0, 1681.0], [1701.0, 3741.0, 4425.0, 4865.0, 2605.0, 1627.0], [1626.0, 3620.0, 4334.0, 4651.0, 2631.0, 1651.0], [1640.0, 3298.0, 4195.0, 4597.0, 2584.0, 1650.0], [1655.0, 3508.0, 4303.0, 4612.0, 2662.0, 1668.0], [1683.0, 3638.0, 4615.0, 4739.0, 2732.0, 1682.0], [1696.0, 3662.0, 4500.0, 4718.0, 2750.0, 1698.0], [1598.0, 3276.0, 4071.0, 4497.0, 2551.0, 1626.0], [1596.0, 3023.0, 3726.0, 4223.0, 2542.0, 1623.0], [1713.0, 3659.0, 4495.0, 4832.0, 2649.0, 1661.0], [1615.0, 3336.0, 4205.0, 4625.0, 2515.0, 1607.0], [1783.0, 3526.0, 4370.0, 4728.0, 2772.0, 1723.0], [1626.0, 3457.0, 4026.0, 4370.0, 2572.0, 1599.0], [1733.0, 3544.0, 4381.0, 4671.0, 2745.0, 1695.0]], [[2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [1797.0, 3722.0, 4519.0, 4928.0, 2677.0, 1674.0], [1766.0, 3729.0, 4525.0, 5027.0, 2740.0, 1715.0], [1505.0, 2936.0, 3533.0, 3780.0, 2388.0, 1547.0], [1701.0, 3545.0, 4483.0, 4876.0, 2640.0, 1652.0], [1617.0, 3300.0, 4131.0, 4551.0, 2607.0, 1633.0], [1661.0, 3305.0, 4115.0, 4457.0, 2605.0, 1647.0], [1749.0, 3607.0, 4418.0, 4796.0, 2760.0, 1716.0], [1672.0, 3447.0, 4253.0, 4758.0, 2619.0, 1644.0], [1634.0, 3433.0, 4303.0, 4795.0, 2650.0, 1668.0], [1598.0, 3024.0, 3845.0, 4257.0, 2476.0, 1606.0], [1709.0, 3393.0, 4243.0, 4627.0, 2684.0, 1692.0], [1639.0, 3563.0, 4301.0, 4524.0, 2554.0, 1603.0], [1698.0, 3314.0, 4168.0, 4705.0, 2615.0, 1655.0], [1625.0, 3381.0, 4319.0, 4407.0, 2608.0, 1613.0], [1682.0, 3594.0, 4429.0, 4623.0, 2733.0, 1685.0], [1654.0, 3277.0, 3871.0, 4236.0, 2496.0, 1596.0]], [[2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [2511.0, 3964.0, 4603.0, 4986.0, 3359.0, 2574.0], [1718.0, 3707.0, 4515.0, 4952.0, 2780.0, 1706.0], [1654.0, 3286.0, 4082.0, 4504.0, 2653.0, 1663.0], [1629.0, 3444.0, 4201.0, 4547.0, 2626.0, 1651.0], [1638.0, 3486.0, 4217.0, 4610.0, 2596.0, 1639.0], [1624.0, 3234.0, 3993.0, 4473.0, 2514.0, 1608.0], [1551.0, 3116.0, 4013.0, 4319.0, 2452.0, 1584.0], [1638.0, 3321.0, 4193.0, 4467.0, 2539.0, 1610.0], [1649.0, 3395.0, 4137.0, 4426.0, 2575.0, 1638.0], [1512.0, 2958.0, 3704.0, 3985.0, 2367.0, 1552.0], [1635.0, 3301.0, 4093.0, 4519.0, 2640.0, 1669.0], [1679.0, 3493.0, 4083.0, 4418.0, 2694.0, 1687.0], [1619.0, 3255.0, 3963.0, 4365.0, 2523.0, 1622.0], [1553.0, 2861.0, 3597.0, 4063.0, 2501.0, 1634.0], [1501.0, 2961.0, 3649.0, 4112.0, 2378.0, 1566.0], [1675.0, 3390.0, 4127.0, 4686.0, 2670.0, 1681.0]]], "segmentos": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 5, 4, 4, 4, 4, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 5, 5, 5, 5, 6, 6, 4, 4, 0, 0, 0, 0, 7, 7, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 5, 5, 5, 6, 6, 6, 6, 6, 0, 0, 0, 7, 7, 7, 7, 1, 1, 1, 1, 1, 2, 2, 2, 2, 5, 5, 6, 6, 6, 6, 6, 6, 0, 0, 7, 7, 7, 7, 7, 7, 1, 1, 1, 1, 2, 2, 2, 2, 5, 6, 6, 6, 6, 6, 6, 6, 0, 7, 7, 7, 7, 7, 7, 7, 7, 1, 1, 1, 8, 8, 2, 2, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 6, 6, 6, 6, 6, 6, 6, 9, 9, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 6, 6, 6, 6, 6, 6, 9, 9, 9, 9, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 6, 6, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 6, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 10, 10, 10, 10, 6, 9, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 8, 10, 10, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 9, 9, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 9, 9, 9, 9, 9, 9, 9, 8, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10], "n_segmentos": 12, "umbrales": {"magnitud_tipificada": {"p50": 1.8544, "p95": 3.908, "p99": 6.6966, "max": 10.9915}, "forma": {"p50": 2.6431, "p95": 5.5361, "p99": 9.5642, "max": 14.6837}, "angulo_espectral": {"p50": 1.5991, "p95": 3.1792, "p99": 4.5795, "max": 6.5238}}, "segunda_seleccion": {"magnitud_tipificada": 1.27633, "forma": 4.995239, "angulo_espectral": 1.817032}};
+const N = D.pixeles.length;
+const BANDAS = D.bandas;
+const PARES = D.pares;
+const PESO = D.peso;
+const SEG = D.segmentos;
+
+let firma = {};
+for (const b of BANDAS) firma[b] = {media: D.firma[b].media, desv: D.firma[b].desv};
+let um = {mag: D.umbrales.magnitud_tipificada.p95, forma: D.umbrales.forma.p95, ang: D.umbrales.angulo_espectral.p95};
+let sel = {x: 5, y: 5};
+
+function angulosFirma(){
+  const a = {};
+  for (const [b1,b2,l1,l2] of PARES)
+    a[b1+"_"+b2] = Math.atan2(firma[b2].media - firma[b1].media, l2 - l1) * 180/Math.PI;
+  return a;
+}
+
+function medidas(p){
+  const v = {}; BANDAS.forEach((b,i)=> v[b]=p[i]);
+  const af = angulosFirma();
+  let cuad = 0; const tip = {};
+  for (const b of BANDAS){
+    const t = (v[b] - firma[b].media)/firma[b].desv;
+    tip[b] = t; cuad += t*t;
+  }
+  const mag = Math.sqrt(cuad);
+  let pe = 0, sr = 0, sf = 0;
+  for (const b of BANDAS){ pe += v[b]*firma[b].media; sr += v[b]*v[b]; sf += firma[b].media*firma[b].media; }
+  const pv = Math.max(sr*sf - pe*pe, 0);
+  const ang = Math.atan2(Math.sqrt(pv), pe) * 180/Math.PI;
+  let suma = 0; const pares = [];
+  for (const [b1,b2,l1,l2] of PARES){
+    const a = Math.atan2(v[b2]-v[b1], l2-l1)*180/Math.PI;
+    const d = a - af[b1+"_"+b2];
+    suma += PESO*d*d;
+    pares.push({par:b1+"–"+b2, a, af:af[b1+"_"+b2], d});
+  }
+  const forma = Math.sqrt(suma);
+  return {v, tip, mag, forma, ang, pe, sr, sf, pv, pares};
+}
+
+function cumple(m){ return m.mag <= um.mag && m.forma <= um.forma && m.ang <= um.ang; }
+
+let M = [], PASA = [], POL = [], NSEL = 0;
+function recalcular(){
+  M = []; PASA = [];
+  for (let y=0;y<N;y++){
+    M.push([]); PASA.push([]);
+    for (let x=0;x<N;x++){
+      const m = medidas(D.pixeles[y][x]);
+      M[y].push(m); PASA[y].push(cumple(m));
+    }
+  }
+  // poligonos: componentes conexas (4) de pixeles que cumplen con el mismo segmento
+  const visto = Array.from({length:N},()=>Array(N).fill(false));
+  POL = [];
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    if (!PASA[y][x] || visto[y][x]) continue;
+    const id = SEG[y*N+x]; const pila=[[y,x]]; visto[y][x]=true; const celdas=[];
+    while(pila.length){
+      const [cy,cx]=pila.pop(); celdas.push([cy,cx]);
+      for (const [dy,dx] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const ny=cy+dy, nx=cx+dx;
+        if (ny<0||nx<0||ny>=N||nx>=N) continue;
+        if (PASA[ny][nx] && !visto[ny][nx] && SEG[ny*N+nx]===id){ visto[ny][nx]=true; pila.push([ny,nx]); }
+      }
+    }
+    POL.push({id, celdas});
+  }
+  const segs = new Set();
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++) if (PASA[y][x]) segs.add(SEG[y*N+x]);
+  document.getElementById('cPasa').textContent = PASA.flat().filter(Boolean).length;
+  document.getElementById('cSeg').textContent = D.n_segmentos;
+  document.getElementById('cSegPasa').textContent = segs.size;
+  document.getElementById('cPol').textContent = POL.length;
+  const pol = POL.length, seg = D.n_segmentos;
+  document.getElementById('lectura').innerHTML =
+    pol > seg
+      ? 'Con estos umbrales hay <strong>más polígonos que segmentos</strong>: ' + pol + ' polígonos para ' + seg +
+        ' segmentos. Eso solo puede ocurrir si los segmentos se parten, y es exactamente lo que hace la máscara por píxel.'
+      : 'Con estos umbrales hay ' + pol + ' polígonos para ' + seg + ' segmentos. Prueba a bajar los umbrales para ver cómo los segmentos se parten en fragmentos.';
+  dibujar();
+  inspector();
+}
+
+const ESC = 15;
+function ctx(id){ return document.getElementById(id).getContext('2d'); }
+const PALETA = ["#c8d7c0","#d9c9a8","#b9c9d9","#d9b9b9","#c3c0d9","#b9d9d2","#e0d3b0","#d0b9d9",
+                "#bcd9b9","#d9c4b0","#a9c4d9","#d9b9c9"];
+
+function pintarSegmentos(c, conFondo){
+  c.clearRect(0,0,360,360);
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    c.fillStyle = PALETA[SEG[y*N+x] % PALETA.length];
+    c.fillRect(x*ESC, y*ESC, ESC, ESC);
+  }
+}
+function pintarImagen(c){
+  c.clearRect(0,0,360,360);
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    const v = D.pixeles[y][x][3];
+    const t = Math.max(0, Math.min(1, (v - 2500)/2500));
+    const g = Math.round(60 + t*160);
+    c.fillStyle = "rgb(" + Math.round(g*0.75) + "," + g + "," + Math.round(g*0.6) + ")";
+    c.fillRect(x*ESC, y*ESC, ESC, ESC);
+  }
+}
+function pintarMascara(c){
+  c.clearRect(0,0,360,360);
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    c.fillStyle = PASA[y][x] ? "#2f7d55" : "#d8d5cc";
+    c.fillRect(x*ESC, y*ESC, ESC, ESC);
+  }
+  c.strokeStyle = "rgba(0,0,0,.18)"; c.lineWidth = 1;
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    if (x+1<N && SEG[y*N+x] !== SEG[y*N+x+1]){ c.beginPath(); c.moveTo((x+1)*ESC, y*ESC); c.lineTo((x+1)*ESC, (y+1)*ESC); c.stroke(); }
+    if (y+1<N && SEG[y*N+x] !== SEG[(y+1)*N+x]){ c.beginPath(); c.moveTo(x*ESC, (y+1)*ESC); c.lineTo((x+1)*ESC, (y+1)*ESC); c.stroke(); }
+  }
+}
+function pintarVector(c, conSegmento){
+  c.clearRect(0,0,360,360);
+  if (conSegmento){
+    for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+      c.fillStyle = PALETA[SEG[y*N+x] % PALETA.length];
+      c.globalAlpha = .35; c.fillRect(x*ESC, y*ESC, ESC, ESC); c.globalAlpha = 1;
+    }
+  }
+  const dentro = (y,x) => y>=0 && x>=0 && y<N && x<N && PASA[y][x];
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    if (!PASA[y][x]) continue;
+    c.fillStyle = "#9cc7ae"; c.fillRect(x*ESC, y*ESC, ESC, ESC);
+  }
+  c.strokeStyle = "#16342a"; c.lineWidth = 2; c.beginPath();
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    if (!PASA[y][x]) continue;
+    const id = SEG[y*N+x];
+    const mismo = (yy,xx) => yy>=0 && xx>=0 && yy<N && xx<N && PASA[yy][xx] && SEG[yy*N+xx]===id;
+    if (!mismo(y,x-1)){ c.moveTo(x*ESC, y*ESC); c.lineTo(x*ESC, (y+1)*ESC); }
+    if (!mismo(y,x+1)){ c.moveTo((x+1)*ESC, y*ESC); c.lineTo((x+1)*ESC, (y+1)*ESC); }
+    if (!mismo(y-1,x)){ c.moveTo(x*ESC, y*ESC); c.lineTo((x+1)*ESC, y*ESC); }
+    if (!mismo(y+1,x)){ c.moveTo(x*ESC, (y+1)*ESC); c.lineTo((x+1)*ESC, (y+1)*ESC); }
+  }
+  c.stroke();
+}
+function marcar(c){
+  c.strokeStyle = "#c1121f"; c.lineWidth = 2;
+  c.strokeRect(sel.x*ESC+1, sel.y*ESC+1, ESC-2, ESC-2);
+}
+function dibujar(){
+  const c1 = ctx('cvSegmentos'); pintarSegmentos(c1); marcar(c1);
+  const c2 = ctx('cvImagen'); pintarImagen(c2); marcar(c2);
+  const c3 = ctx('cvSeg2'); pintarSegmentos(c3); marcar(c3);
+  const c4 = ctx('cvMascara'); pintarMascara(c4); marcar(c4);
+  const c5 = ctx('cvVector'); pintarVector(c5, true); marcar(c5);
+  const c6 = ctx('cvVector2'); pintarVector(c6, false); marcar(c6);
+}
+
+function tablaFirma(){
+  const t = document.getElementById('tblFirma');
+  let h = "<tr><th>Banda</th><th>Longitud de onda (nm)</th><th>Promedio</th><th>Desviación estándar</th></tr>";
+  for (const b of BANDAS)
+    h += "<tr><td>"+b+"</td><td>"+D.longitudes[b]+"</td><td>"+firma[b].media.toFixed(1)+
+         "</td><td>"+firma[b].desv.toFixed(1)+"</td></tr>";
+  t.innerHTML = h;
+}
+function curva(){
+  const s = document.getElementById('svgCurva');
+  const W=520,H=220,ml=52,mb=34,mt=14,mr=14;
+  const xs = BANDAS.map(b=>D.longitudes[b]);
+  const ys = BANDAS.map(b=>firma[b].media);
+  const xmin=Math.min(...xs), xmax=Math.max(...xs), ymin=0, ymax=Math.max(...ys)*1.08;
+  const px = v => ml + (v-xmin)/(xmax-xmin)*(W-ml-mr);
+  const py = v => H-mb - (v-ymin)/(ymax-ymin)*(H-mt-mb);
+  let g = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>';
+  g += '<line x1="'+ml+'" y1="'+(H-mb)+'" x2="'+(W-mr)+'" y2="'+(H-mb)+'" stroke="#999"/>';
+  g += '<line x1="'+ml+'" y1="'+mt+'" x2="'+ml+'" y2="'+(H-mb)+'" stroke="#999"/>';
+  for (let i=0;i<BANDAS.length;i++)
+    g += '<circle cx="'+px(xs[i])+'" cy="'+py(ys[i])+'" r="4" fill="#1f6f4a"/>'+
+         '<text x="'+px(xs[i])+'" y="'+(py(ys[i])-9)+'" font-size="11" text-anchor="middle" fill="#333">'+BANDAS[i]+'</text>';
+  g += '<polyline fill="none" stroke="#1f6f4a" stroke-width="2" points="'+
+       BANDAS.map((b,i)=>px(xs[i])+","+py(ys[i])).join(" ")+'"/>';
+  g += '<text x="'+(W/2)+'" y="'+(H-8)+'" font-size="11" text-anchor="middle" fill="#555">longitud de onda (nm)</text>';
+  g += '<text x="14" y="'+(H/2)+'" font-size="11" fill="#555" transform="rotate(-90 14 '+(H/2)+')">reflectancia</text>';
+  s.innerHTML = g;
+}
+
+function inspector(){
+  const m = M[sel.y][sel.x];
+  const ok = cumple(m);
+  let h = "<p><strong>Píxel ("+sel.x+", "+sel.y+")</strong> · segmento "+SEG[sel.y*N+sel.x]+
+          " · <span class='"+(ok?"pasa":"nopasa")+"'>"+(ok?"cumple los tres criterios":"no cumple los tres criterios")+"</span></p>";
+  h += "<table><tr><th>Banda</th><th>Reflectancia del píxel</th><th>Promedio de la firma</th><th>Desviación</th><th>Valor tipificado</th></tr>";
+  for (const b of BANDAS)
+    h += "<tr><td>"+b+"</td><td>"+m.v[b].toFixed(0)+"</td><td>"+firma[b].media.toFixed(1)+"</td><td>"+
+         firma[b].desv.toFixed(1)+"</td><td>"+m.tip[b].toFixed(3)+"</td></tr>";
+  h += "</table>";
+  h += "<p><strong>Magnitud tipificada</strong> = √("+BANDAS.map(b=>m.tip[b].toFixed(3)+"²").join(" + ")+
+       ") = <strong>"+m.mag.toFixed(4)+"</strong> · umbral "+um.mag.toFixed(2)+" → "+
+       (m.mag<=um.mag?"<span class='pasa'>cumple</span>":"<span class='nopasa'>no cumple</span>")+"</p>";
+  h += "<table><tr><th>Par</th><th>Ángulo del píxel (°)</th><th>Ángulo de la firma (°)</th><th>Diferencia (°)</th></tr>";
+  for (const p of m.pares)
+    h += "<tr><td>"+p.par+"</td><td>"+p.a.toFixed(3)+"</td><td>"+p.af.toFixed(3)+"</td><td>"+p.d.toFixed(3)+"</td></tr>";
+  h += "</table>";
+  h += "<p><strong>Forma</strong> = √( 0,20 × (Σ de las diferencias al cuadrado) ) = <strong>"+m.forma.toFixed(4)+
+       "</strong> · umbral "+um.forma.toFixed(2)+" → "+(m.forma<=um.forma?"<span class='pasa'>cumple</span>":"<span class='nopasa'>no cumple</span>")+"</p>";
+  h += "<p><strong>Ángulo espectral</strong>: producto escalar "+m.pe.toFixed(1)+", ΣR² "+m.sr.toFixed(1)+
+       ", ΣF² "+m.sf.toFixed(1)+", producto vectorial "+m.pv.toFixed(1)+" → <strong>"+m.ang.toFixed(4)+
+       "</strong> · umbral "+um.ang.toFixed(2)+" → "+(m.ang<=um.ang?"<span class='pasa'>cumple</span>":"<span class='nopasa'>no cumple</span>")+"</p>";
+  document.getElementById('insp').innerHTML = h;
+
+  // ejemplos de los pasos 3, 4 y 5
+  document.getElementById('ejMagnitud').innerHTML =
+    "<p><em>Ejemplo con el píxel seleccionado:</em> los seis valores tipificados son "+
+    BANDAS.map(b=>m.tip[b].toFixed(3)).join(", ")+"; la suma de sus cuadrados es "+
+    BANDAS.reduce((s,b)=>s+m.tip[b]*m.tip[b],0).toFixed(4)+" y la raíz es <strong>"+m.mag.toFixed(4)+
+    "</strong>.</p>";
+  document.getElementById('ejForma').innerHTML =
+    "<p><em>Ejemplo con el píxel seleccionado:</em> los cinco ángulos del píxel son "+
+    m.pares.map(p=>p.a.toFixed(2)).join("°, ")+"°, y los de la firma "+
+    m.pares.map(p=>p.af.toFixed(2)).join("°, ")+"°. La distancia ponderada es <strong>"+
+    m.forma.toFixed(4)+"</strong>.</p>";
+  document.getElementById('ejAngulo').innerHTML =
+    "<p><em>Ejemplo con el píxel seleccionado:</em> el producto escalar es "+m.pe.toFixed(1)+
+    ", el producto vectorial "+m.pv.toFixed(1)+" y el ángulo <strong>"+m.ang.toFixed(4)+
+    "</strong> grados.</p>";
+}
+
+function controlesFirma(){
+  const c = document.getElementById('firmaControles');
+  let h = "";
+  for (const b of BANDAS){
+    h += '<div class="fila"><label>'+b+' · promedio</label>'+
+         '<input type="range" data-banda="'+b+'" min="'+(D.firma[b].media*0.6).toFixed(0)+
+         '" max="'+(D.firma[b].media*1.4).toFixed(0)+'" step="1" value="'+D.firma[b].media.toFixed(0)+'">'+
+         '<span class="valor" id="f'+b+'">'+D.firma[b].media.toFixed(1)+'</span></div>';
+  }
+  c.innerHTML = h;
+  c.querySelectorAll('input[type=range]').forEach(inp => inp.addEventListener('input', ev => {
+    const b = ev.target.dataset.banda;
+    firma[b].media = parseFloat(ev.target.value);
+    document.getElementById('f'+b).textContent = firma[b].media.toFixed(1);
+    tablaFirma(); curva(); recalcular();
+  }));
+  document.getElementById('btnRestaurar').addEventListener('click', () => {
+    for (const b of BANDAS) firma[b].media = D.firma[b].media;
+    controlesFirma(); tablaFirma(); curva(); recalcular();
+  });
+}
+
+function presets(){
+  const cont = document.getElementById('presets');
+  const lista = [
+    ["Mediana (p50)", {mag:D.umbrales.magnitud_tipificada.p50, forma:D.umbrales.forma.p50, ang:D.umbrales.angulo_espectral.p50}],
+    ["Estricto (p95)", {mag:D.umbrales.magnitud_tipificada.p95, forma:D.umbrales.forma.p95, ang:D.umbrales.angulo_espectral.p95}],
+    ["Permisivo (p99)", {mag:D.umbrales.magnitud_tipificada.p99, forma:D.umbrales.forma.p99, ang:D.umbrales.angulo_espectral.p99}],
+    ["Segunda selección", {mag:D.segunda_seleccion.magnitud_tipificada, forma:D.segunda_seleccion.forma, ang:D.segunda_seleccion.angulo_espectral}],
+  ];
+  cont.innerHTML = "";
+  lista.forEach(([nombre, v], i) => {
+    const b = document.createElement('button');
+    b.textContent = nombre;
+    if (i===1) b.className = 'activo';
+    b.addEventListener('click', () => {
+      um = {mag:v.mag, forma:v.forma, ang:v.ang};
+      cont.querySelectorAll('button').forEach(x=>x.className='');
+      b.className='activo';
+      sincronizarUmbrales(); recalcular();
+    });
+    cont.appendChild(b);
+  });
+}
+function sincronizarUmbrales(){
+  document.getElementById('umMag').value = um.mag; document.getElementById('umMagV').textContent = um.mag.toFixed(2);
+  document.getElementById('umForma').value = um.forma; document.getElementById('umFormaV').textContent = um.forma.toFixed(2);
+  document.getElementById('umAng').value = um.ang; document.getElementById('umAngV').textContent = um.ang.toFixed(2);
+}
+['umMag','umForma','umAng'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+  um.mag = parseFloat(document.getElementById('umMag').value);
+  um.forma = parseFloat(document.getElementById('umForma').value);
+  um.ang = parseFloat(document.getElementById('umAng').value);
+  document.querySelectorAll('#presets button').forEach(x=>x.className='');
+  sincronizarUmbrales(); recalcular();
+}));
+
+['cvSegmentos','cvImagen','cvSeg2','cvMascara','cvVector','cvVector2'].forEach(id => {
+  document.getElementById(id).addEventListener('click', ev => {
+    const r = ev.target.getBoundingClientRect();
+    const x = Math.floor((ev.clientX - r.left) / r.width * N);
+    const y = Math.floor((ev.clientY - r.top) / r.height * N);
+    if (x>=0 && y>=0 && x<N && y<N){ sel = {x, y}; dibujar(); inspector(); }
+  });
+});
+
+tablaFirma(); curva(); controlesFirma(); presets(); sincronizarUmbrales(); recalcular();
+</script>
+</body>
+</html>
