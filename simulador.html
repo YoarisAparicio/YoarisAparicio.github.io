@@ -10,8 +10,8 @@
 <style>
 :root{
   --fondo:#f6f5f1; --papel:#ffffff; --tinta:#1d2421; --suave:#5b6660;
-  --linea:#d9d6cd; --acento:#1f6f4a; --alerta:#a4472b; --aviso:#8a6a1f;
-  --pasa:#2f7d55; --nopasa:#c9c6bd; --seg:#7d8a99;
+  --linea:#d9d6cd; --acento:#1f6f4a; --alerta:#a4472b;
+  --pasa:#2f7d55; --nopasa:#b4462c;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--fondo);color:var(--tinta);
@@ -28,6 +28,7 @@ nav a:hover{background:var(--fondo);color:var(--tinta)}
 main{max-width:1080px;margin:0 auto;padding:24px}
 h2{font-size:21px;margin:34px 0 10px;padding-top:6px}
 h3{font-size:17px;margin:0 0 8px}
+h4{font-size:14px;margin:0 0 6px}
 p{margin:8px 0}
 .paso{background:var(--papel);border:1px solid var(--linea);border-radius:10px;
   padding:18px 20px;margin:14px 0}
@@ -44,8 +45,11 @@ canvas{border:1px solid var(--linea);border-radius:6px;background:#fff;image-ren
   max-width:100%;height:auto;cursor:crosshair}
 .lienzos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:14px 0}
 .lienzo{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:12px}
-.lienzo h4{margin:0 0 4px;font-size:14px}
 .lienzo p{margin:0 0 8px;font-size:13px;color:var(--suave)}
+.figura{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:12px 14px;margin:12px 0}
+.figura p{margin:0 0 8px;font-size:13px;color:var(--suave)}
+.figura svg{display:block;width:100%;max-width:560px;height:auto}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin:12px 0}
 .controles{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:16px 18px;margin:14px 0}
 .fila{display:grid;grid-template-columns:150px 1fr 92px;gap:10px;align-items:center;margin:8px 0}
 .fila label{font-size:14px}
@@ -56,8 +60,7 @@ button{font:inherit;font-size:13px;padding:6px 12px;border-radius:6px;border:1px
   background:#fff;cursor:pointer}
 button:hover{background:var(--fondo)}
 button.activo{border-color:var(--acento);color:var(--acento);font-weight:600}
-.marcadores{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
-.marcadores button{font-size:12px;padding:3px 8px}
+select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--linea);border-radius:6px;background:#fff}
 .cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
 .cifra{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:12px 14px}
 .cifra .n{font-size:26px;font-weight:700;line-height:1.1}
@@ -65,12 +68,14 @@ button.activo{border-color:var(--acento);color:var(--acento);font-weight:600}
 .cifra.clave{border-color:var(--acento);background:#f1f7f3}
 .inspector{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:16px 18px;margin:14px 0}
 .pasa{color:var(--pasa);font-weight:700}
-.nopasa{color:var(--alerta);font-weight:700}
+.nopasa{color:var(--nopasa);font-weight:700}
 .aviso{background:#fdf6e6;border:1px solid #e6d6a8;border-radius:10px;padding:12px 16px;margin:14px 0;font-size:14px}
 footer{max-width:1080px;margin:0 auto;padding:20px 24px 44px;color:var(--suave);font-size:13px;
   border-top:1px solid var(--linea)}
 code{background:#eef1ee;padding:1px 5px;border-radius:4px;font-size:13px}
-.curva{width:100%;max-width:520px;height:auto}
+.etq{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;border:1px solid var(--linea)}
+.etq.ok{background:#e6f2ea;border-color:#9cc7ae;color:#16342a}
+.etq.no{background:#f6e9e4;border-color:#d9b3a6;color:#7a2e1a}
 </style>
 </head>
 <body>
@@ -87,18 +92,21 @@ code{background:#eef1ee;padding:1px 5px;border-radius:4px;font-size:13px}
   <a href="#p4">4 · Forma</a>
   <a href="#p5">5 · Ángulo</a>
   <a href="#p6">6 · Píxel a píxel</a>
-  <a href="#p7">7 · Vectorización</a>
+  <a href="#p7">7 · Estadística zonal</a>
+  <a href="#p8">8 · Vectorización</a>
   <a href="#simulador">Simulador</a>
 </nav>
 <main>
 
 <div class="aviso">
-  <strong>Cómo leer esta página.</strong> Los siete pasos describen lo que hace el script
+  <strong>Cómo leer esta página.</strong> Los ocho pasos describen lo que hace el script
   <code>deteccion_pterocarpus_v09.py</code>. Los números de las fórmulas y de la tabla de la firma
   son los reales del trabajo. La escena del simulador son <strong>576 píxeles reales</strong> de la
   data limpia, con sus seis bandas; los segmentos se generaron agrupando esos píxeles por similitud
   espectral, para emular el ráster de segmentos que en el trabajo produjo Spring. No es un ráster
-  de segmentos real.
+  de segmentos real. En cada paso hay una figura que muestra <strong>las tres distancias del píxel
+  seleccionado frente a la referencia</strong>, que es el cero: un píxel idéntico a la firma daría
+  cero en las tres.
 </div>
 
 <h2>El recorrido</h2>
@@ -126,8 +134,14 @@ code{background:#eef1ee;padding:1px 5px;border-radius:4px;font-size:13px}
       <canvas id="cvImagen" width="360" height="360"></canvas>
     </div>
   </div>
+  <div class="figura">
+    <h4>Las tres distancias del píxel seleccionado frente a la referencia</h4>
+    <p>La referencia es el cero. La línea vertical de cada fila es el umbral.</p>
+    <div id="tres1"></div>
+  </div>
   <div class="nota">El ráster de segmentos no decide nada por sí solo: no filtra ni clasifica.
-  Sirve para agrupar píxeles y para que el resultado se pueda convertir en polígonos.</div>
+  Sirve para agrupar píxeles, para calcular la estadística zonal del paso 7 y para que el resultado
+  se pueda convertir en polígonos.</div>
 </div>
 
 <div class="paso" id="p2">
@@ -138,8 +152,16 @@ code{background:#eef1ee;padding:1px 5px;border-radius:4px;font-size:13px}
   no entra en el cálculo. La detección usa <strong>seis bandas</strong>, las de 20 m del producto
   Sentinel-2 L2A.</p>
   <table id="tblFirma"></table>
-  <svg class="curva" id="svgCurva" viewBox="0 0 520 220" role="img"
-       aria-label="Curva de reflectancia de la firma de referencia"></svg>
+  <div class="figura">
+    <h4>La firma de referencia y el píxel seleccionado, en la misma curva</h4>
+    <p>Línea verde: la firma. Línea roja: el píxel. La distancia entre las dos curvas es lo que
+    miden las tres medidas, cada una a su manera.</p>
+    <div id="curvaDoble"></div>
+  </div>
+  <div class="figura">
+    <h4>Las tres distancias del píxel seleccionado frente a la referencia</h4>
+    <div id="tres2"></div>
+  </div>
   <div class="nota">Los valores están en las unidades nativas del producto, con factor de escala
   10.000: un valor de 2.027 equivale a una reflectancia de 0,2027.</div>
 </div>
@@ -154,7 +176,23 @@ code{background:#eef1ee;padding:1px 5px;border-radius:4px;font-size:13px}
   <p>Es la distancia de Mahalanobis con la diagonal de la matriz de covarianzas. Tipificar es
   indispensable porque la reflectancia de una misma cobertura cambia entre escenas: sin dividir por
   la desviación, esa diferencia entre fechas pesaría más que la diferencia real entre coberturas.</p>
-  <div id="ejMagnitud"></div>
+  <div class="figura">
+    <h4>De dónde sale la distancia: las seis bandas tipificadas</h4>
+    <p>Cada barra es cuánto se aparta el píxel de la firma en esa banda, medido en desviaciones
+    estándar. La firma está en el cero. La distancia es la raíz de la suma de los cuadrados de
+    estas seis barras.</p>
+    <div id="figTip"></div>
+    <p id="ejMagnitud" style="margin-top:8px"></p>
+    <h4 style="margin-top:14px">La distancia como diagonal</h4>
+    <p>Cada banda tipificada es un cateto. La distancia es la diagonal que los une a todos:
+    por eso es la raíz de la suma de los cuadrados, y por eso nunca se restan las bandas
+    entre sí.</p>
+    <div id="figHip"></div>
+  </div>
+  <div class="figura">
+    <h4>Las tres distancias del píxel seleccionado frente a la referencia</h4>
+    <div id="tres3"></div>
+  </div>
 </div>
 
 <div class="paso" id="p4">
@@ -166,7 +204,21 @@ code{background:#eef1ee;padding:1px 5px;border-radius:4px;font-size:13px}
   al cuadrado con la firma, cada una con peso 0,20.</p>
   <div class="formula">ángulo del par = arctan2( R<sub>b2</sub> − R<sub>b1</sub> , λ<sub>b2</sub> − λ<sub>b1</sub> )<br>
   forma = √( Σ<sub>pares</sub> 0,20 × ( ángulo del píxel − ángulo de la firma )² )</div>
-  <div id="ejForma"></div>
+  <div class="figura">
+    <h4>Los cinco ángulos del píxel frente a los de la firma</h4>
+    <p>Verde: el ángulo de la firma en cada par. Rojo: el del píxel. La distancia de forma mide
+    cuánto se separan las dos series.</p>
+    <div id="figAng"></div>
+    <p id="ejForma" style="margin-top:8px"></p>
+    <h4 style="margin-top:14px">Las cinco pendientes, sobre la curva</h4>
+    <p>Cada tramo de la curva tiene una inclinación. La distancia de forma compara las
+    inclinaciones del píxel con las de la firma, tramo por tramo.</p>
+    <div id="figPend"></div>
+  </div>
+  <div class="figura">
+    <h4>Las tres distancias del píxel seleccionado frente a la referencia</h4>
+    <div id="tres4"></div>
+  </div>
   <div class="nota">Los cinco pares son B05–B06, B06–B07, B07–B8A, B8A–B11 y B11–B12. Es una
   construcción propia del autor.</div>
 </div>
@@ -181,7 +233,32 @@ code{background:#eef1ee;padding:1px 5px;border-radius:4px;font-size:13px}
   factor</strong>, y por eso es estable frente a la iluminación de cada escena. A cambio, no
   registra el nivel de reflectancia: un píxel mucho más oscuro con la misma forma del perfil
   también da un ángulo pequeño. Las tres medidas se complementan por eso.</p>
-  <div id="ejAngulo"></div>
+  <div class="figura">
+    <h4>El ángulo entre los dos vectores</h4>
+    <p>Los dos espectros como vectores, proyectados en el plano que los contiene a los dos. El
+    ángulo que se mide es el que forman.</p>
+    <div id="figVec"></div>
+    <p id="ejAngulo" style="margin-top:8px"></p>
+    <h4 style="margin-top:14px">De dónde salen el producto escalar y el producto vectorial</h4>
+    <p>El espectro del píxel y el de la firma son dos vectores de seis componentes, una por
+    banda. El <strong>producto escalar</strong> es la suma de los seis productos banda por
+    banda. El <strong>producto vectorial</strong> que usa el script no es el producto vectorial
+    de la geometría (que no existe en seis dimensiones): es el cuadrado de la componente
+    perpendicular, y se calcula restando al producto de los dos módulos al cuadrado el
+    producto escalar al cuadrado.</p>
+    <div id="figProd"></div>
+    <h4 style="margin-top:14px">El triángulo que forman</h4>
+    <p>Los dos números son los dos catetos de un mismo triángulo: el producto escalar es el
+    cateto contiguo al ángulo y la raíz del producto vectorial es el cateto opuesto. El
+    ángulo es la arcotangente del cociente entre los dos, y por eso el script usa
+    <code>arctan2</code> en lugar de un arco coseno.</p>
+    <div id="figTri"></div>
+    <p id="ejProd" style="margin-top:8px"></p>
+  </div>
+  <div class="figura">
+    <h4>Las tres distancias del píxel seleccionado frente a la referencia</h4>
+    <div id="tres5"></div>
+  </div>
 </div>
 
 <div class="paso" id="p6">
@@ -207,13 +284,78 @@ code{background:#eef1ee;padding:1px 5px;border-radius:4px;font-size:13px}
       <canvas id="cvMascara" width="360" height="360"></canvas>
     </div>
   </div>
+  <div class="figura">
+    <h4>Cómo se reparten las tres medidas en la escena</h4>
+    <p>Cada histograma reparte los 576 píxeles según el valor de una medida. La línea vertical es
+    el umbral: todo lo que queda a su izquierda cumple ese criterio. La marca roja es el píxel
+    seleccionado.</p>
+    <div id="figHist"></div>
+  </div>
+  <div class="figura">
+    <h4>Las tres distancias del píxel seleccionado frente a la referencia</h4>
+    <div id="tres6"></div>
+  </div>
   <div class="nota">Esta es la razón de que la capa de candidatos esté formada por
   <strong>fragmentos</strong> de segmento y no por segmentos completos: lo que se conserva es el
   fragmento del segmento en el que las tres medidas del píxel quedan por debajo de su umbral.</div>
+  <div class="figura">
+    <h4>Para qué sirve la máscara, y para qué no</h4>
+    <p>La máscara decide <strong>qué píxeles se convierten en polígono</strong>: sin ella, al
+    vectorizar el ráster de segmentos se obtendría un polígono por segmento, con toda su
+    superficie. Lo que no decide es el valor de los atributos: esos los hereda el polígono
+    del promedio de su segmento completo, como se ve en el paso 7. Por eso un fragmento
+    puede llevar una etiqueta que no corresponde a sus propios píxeles.</p>
+    <p>La máscara sí permite contar cuántos píxeles de cada segmento cumplen los tres
+    criterios, y con eso qué porcentaje de la superficie del segmento es la que pasa el
+    filtro. La capa entregada no guarda ese conteo.</p>
+    <div id="tablaCumple" style="overflow-x:auto"></div>
+  </div>
 </div>
 
 <div class="paso" id="p7">
   <span class="num">PASO 7</span>
+  <h3>La estadística zonal: el promedio de cada medida dentro de cada segmento</h3>
+  <p>Además de la máscara, el script calcula, para <strong>cada segmento</strong>, el promedio de
+  cada una de las tres medidas sobre <strong>todos sus píxeles</strong>. Lo hace con estadísticas
+  zonales: la herramienta toma el ráster de segmentos como zonas y promedia dentro de cada zona el
+  ráster de la medida.</p>
+  <div class="formula">media del segmento = promedio de la medida en todos los píxeles del segmento</div>
+  <p>Ese promedio es el que después hereda cada polígono, y con él se cuenta cuántos segmentos
+  pasan cada criterio y cuántos los pasan los tres a la vez.</p>
+  <div class="figura">
+    <h4>El ráster de una medida y el promedio del segmento seleccionado</h4>
+    <p>Elige qué medida mirar. El contorno marca el segmento del píxel seleccionado; el color de
+    cada píxel es el valor de la medida, de claro a oscuro.</p>
+    <p style="margin:0 0 8px"><label for="selMedida" style="font-size:13px">Medida que se muestra</label>
+      <select id="selMedida">
+        <option value="mag">Magnitud tipificada</option>
+        <option value="forma">Forma (grados)</option>
+        <option value="ang">Ángulo espectral (grados)</option>
+      </select></p>
+    <div class="lienzos" style="margin:6px 0 0">
+      <div class="lienzo" style="border:none;padding:0">
+        <canvas id="cvZonal" width="360" height="360"></canvas>
+      </div>
+      <div style="font-size:14px" id="txtZonal"></div>
+    </div>
+  </div>
+  <div class="figura">
+    <h4>El promedio de cada segmento y su etiqueta</h4>
+    <p>Las tres medidas promediadas dentro de cada segmento, con la etiqueta que el script le
+    asigna según cuántos criterios cumpla ese promedio.</p>
+    <div id="tablaSeg" style="overflow-x:auto"></div>
+  </div>
+  <div class="figura">
+    <h4>Las tres distancias del píxel seleccionado frente a la referencia</h4>
+    <div id="tres7"></div>
+  </div>
+  <div class="nota">El promedio se calcula sobre el segmento completo, no sobre el fragmento
+  seleccionado. Es una diferencia que importa: el polígono que resulta de la máscara hereda el
+  promedio de todo su segmento, no el de la parte que pasó el filtro.</div>
+</div>
+
+<div class="paso" id="p8">
+  <span class="num">PASO 8</span>
   <h3>La vectorización: el contorno es el del píxel</h3>
   <p>La máscara se convierte en polígonos con <code>RasterToPolygon</code> en modo
   <code>NO_SIMPLIFY</code>. Sin simplificar, el polígono sigue el borde del píxel, de modo que su
@@ -232,12 +374,16 @@ code{background:#eef1ee;padding:1px 5px;border-radius:4px;font-size:13px}
       <canvas id="cvVector2" width="360" height="360"></canvas>
     </div>
   </div>
-  <p>Cada polígono hereda el identificador de su segmento y, con él, los tres promedios del
-  segmento completo y una etiqueta que dice cuántos criterios cumple ese promedio. El área se
-  calcula en hectáreas.</p>
-  <div class="nota">El promedio por segmento se calcula con estadísticas zonales sobre el ráster
-  de segmentos completo, no sobre el fragmento: el polígono hereda el promedio de todo su
-  segmento.</div>
+  <div class="figura">
+    <h4>Lo que hereda el polígono del píxel seleccionado</h4>
+    <p>El polígono no guarda las medidas de sus propios píxeles: guarda las del segmento del que
+    procede, y con ellas su etiqueta.</p>
+    <div id="txtPoligono" style="font-size:14px"></div>
+  </div>
+  <div class="figura">
+    <h4>Las tres distancias del píxel seleccionado frente a la referencia</h4>
+    <div id="tres8"></div>
+  </div>
 </div>
 
 <h2 id="simulador">El simulador</h2>
@@ -311,6 +457,7 @@ let firma = {};
 for (const b of BANDAS) firma[b] = {media: D.firma[b].media, desv: D.firma[b].desv};
 let um = {mag: D.umbrales.magnitud_tipificada.p95, forma: D.umbrales.forma.p95, ang: D.umbrales.angulo_espectral.p95};
 let sel = {x: 5, y: 5};
+let medidaZonal = 'mag';
 
 function angulosFirma(){
   const a = {};
@@ -345,7 +492,18 @@ function medidas(p){
 
 function cumple(m){ return m.mag <= um.mag && m.forma <= um.forma && m.ang <= um.ang; }
 
-let M = [], PASA = [], POL = [], NSEL = 0;
+function etiqueta(mag, forma, ang){
+  const c = {magnitud: mag <= um.mag, forma: forma <= um.forma, angulo: ang <= um.ang};
+  const n = (c.magnitud?1:0)+(c.forma?1:0)+(c.angulo?1:0);
+  if (n === 3) return "Pterocarpus (3 criterios)";
+  if (n === 2) return "Pterocarpus (2 criterios)";
+  if (c.forma) return "Forma OK";
+  if (c.angulo) return "Ángulo OK";
+  if (c.magnitud) return "Magnitud OK";
+  return "No Pterocarpus";
+}
+
+let M = [], PASA = [], POL = [], ZONAL = [];
 function recalcular(){
   M = []; PASA = [];
   for (let y=0;y<N;y++){
@@ -355,7 +513,6 @@ function recalcular(){
       M[y].push(m); PASA[y].push(cumple(m));
     }
   }
-  // poligonos: componentes conexas (4) de pixeles que cumplen con el mismo segmento
   const visto = Array.from({length:N},()=>Array(N).fill(false));
   POL = [];
   for (let y=0;y<N;y++) for (let x=0;x<N;x++){
@@ -371,6 +528,22 @@ function recalcular(){
     }
     POL.push({id, celdas});
   }
+  // estadistica zonal: promedio de cada medida sobre TODOS los pixeles del segmento
+  const acum = {};
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    const id = SEG[y*N+x], m = M[y][x];
+    if (!acum[id]) acum[id] = {n:0, mag:0, forma:0, ang:0, np:0, magp:0, formap:0, angp:0};
+    const a = acum[id];
+    a.n++; a.mag += m.mag; a.forma += m.forma; a.ang += m.ang;
+    if (PASA[y][x]){ a.np++; a.magp += m.mag; a.formap += m.forma; a.angp += m.ang; }
+  }
+  ZONAL = Object.keys(acum).map(k => {
+    const a = acum[k];
+    return {id:+k, n:a.n, mag:a.mag/a.n, forma:a.forma/a.n, ang:a.ang/a.n,
+            np:a.np, magp: a.np? a.magp/a.np : null, formap: a.np? a.formap/a.np : null,
+            angp: a.np? a.angp/a.np : null};
+  }).sort((p,q)=>p.id-q.id);
+
   const segs = new Set();
   for (let y=0;y<N;y++) for (let x=0;x<N;x++) if (PASA[y][x]) segs.add(SEG[y*N+x]);
   document.getElementById('cPasa').textContent = PASA.flat().filter(Boolean).length;
@@ -383,8 +556,7 @@ function recalcular(){
       ? 'Con estos umbrales hay <strong>más polígonos que segmentos</strong>: ' + pol + ' polígonos para ' + seg +
         ' segmentos. Eso solo puede ocurrir si los segmentos se parten, y es exactamente lo que hace la máscara por píxel.'
       : 'Con estos umbrales hay ' + pol + ' polígonos para ' + seg + ' segmentos. Prueba a bajar los umbrales para ver cómo los segmentos se parten en fragmentos.';
-  dibujar();
-  inspector();
+  dibujar(); inspector();
 }
 
 const ESC = 15;
@@ -392,11 +564,26 @@ function ctx(id){ return document.getElementById(id).getContext('2d'); }
 const PALETA = ["#c8d7c0","#d9c9a8","#b9c9d9","#d9b9b9","#c3c0d9","#b9d9d2","#e0d3b0","#d0b9d9",
                 "#bcd9b9","#d9c4b0","#a9c4d9","#d9b9c9"];
 
-function pintarSegmentos(c, conFondo){
+function pintarSegmentos(c){
   c.clearRect(0,0,360,360);
   for (let y=0;y<N;y++) for (let x=0;x<N;x++){
     c.fillStyle = PALETA[SEG[y*N+x] % PALETA.length];
     c.fillRect(x*ESC, y*ESC, ESC, ESC);
+  }
+  const acum = {};
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    const id = SEG[y*N+x];
+    if (!acum[id]) acum[id] = {sx:0, sy:0, n:0};
+    acum[id].sx += x; acum[id].sy += y; acum[id].n++;
+  }
+  c.font = 'bold 12px Helvetica, Arial, sans-serif';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const id in acum){
+    const cx = (acum[id].sx/acum[id].n + 0.5)*ESC, cy = (acum[id].sy/acum[id].n + 0.5)*ESC;
+    c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.85)';
+    c.strokeText(id, cx, cy);
+    c.fillStyle = '#16342a';
+    c.fillText(id, cx, cy);
   }
 }
 function pintarImagen(c){
@@ -429,7 +616,6 @@ function pintarVector(c, conSegmento){
       c.globalAlpha = .35; c.fillRect(x*ESC, y*ESC, ESC, ESC); c.globalAlpha = 1;
     }
   }
-  const dentro = (y,x) => y>=0 && x>=0 && y<N && x<N && PASA[y][x];
   for (let y=0;y<N;y++) for (let x=0;x<N;x++){
     if (!PASA[y][x]) continue;
     c.fillStyle = "#9cc7ae"; c.fillRect(x*ESC, y*ESC, ESC, ESC);
@@ -446,6 +632,55 @@ function pintarVector(c, conSegmento){
   }
   c.stroke();
 }
+function pintarZonal(c){
+  c.clearRect(0,0,360,360);
+  const clave = medidaZonal;
+  let vmin = Infinity, vmax = -Infinity;
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    const v = M[y][x][clave];
+    if (v < vmin) vmin = v; if (v > vmax) vmax = v;
+  }
+  const idSel = SEG[sel.y*N+sel.x];
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    const v = M[y][x][clave];
+    const t = (v - vmin)/((vmax - vmin)||1);
+    const g = Math.round(235 - t*175);
+    c.fillStyle = SEG[y*N+x] === idSel ? "rgb(" + Math.round(g*0.55) + "," + g + "," + Math.round(g*0.7) + ")"
+                                        : "rgb(" + g + "," + g + "," + g + ")";
+    c.fillRect(x*ESC, y*ESC, ESC, ESC);
+  }
+  c.strokeStyle = "#c1121f"; c.lineWidth = 2; c.beginPath();
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    if (SEG[y*N+x] !== idSel) continue;
+    const mismo = (yy,xx) => yy>=0 && xx>=0 && yy<N && xx<N && SEG[yy*N+xx]===idSel;
+    if (!mismo(y,x-1)){ c.moveTo(x*ESC, y*ESC); c.lineTo(x*ESC, (y+1)*ESC); }
+    if (!mismo(y,x+1)){ c.moveTo((x+1)*ESC, y*ESC); c.lineTo((x+1)*ESC, (y+1)*ESC); }
+    if (!mismo(y-1,x)){ c.moveTo(x*ESC, y*ESC); c.lineTo((x+1)*ESC, y*ESC); }
+    if (!mismo(y+1,x)){ c.moveTo(x*ESC, (y+1)*ESC); c.lineTo((x+1)*ESC, (y+1)*ESC); }
+  }
+  c.stroke();
+  const z = ZONAL.find(s => s.id === idSel);
+  const nombre = {mag:"magnitud tipificada", forma:"forma", ang:"ángulo espectral"}[clave];
+  const media = z ? z[clave] : 0;
+  let h = "<p><strong>Segmento " + idSel + "</strong>, con " + (z?z.n:0) + " píxeles.</p>";
+  h += "<p>El promedio de la <strong>" + nombre + "</strong> sobre todos sus píxeles es <strong>" +
+       media.toFixed(3) + "</strong>. Es lo que calcula la estadística zonal.</p>";
+  if (z && z.np === z.n){
+    h += "<p>Todos sus píxeles cumplen los tres criterios, de modo que el fragmento seleccionado " +
+         "coincide con el segmento completo y los dos promedios son el mismo.</p>";
+  } else if (z && z.np > 0){
+    h += "<p>De esos píxeles, " + z.np + " cumplen los tres criterios, y el promedio de la misma medida " +
+         "sobre ese fragmento es " + (z[clave+'p']).toFixed(3) + ".</p>";
+    h += "<p>El polígono que resulta de la máscara <strong>no guarda ese último número</strong>: " +
+         "guarda el promedio del segmento completo, " + media.toFixed(3) + ".</p>";
+  } else {
+    h += "<p>Ninguno de sus píxeles cumple los tres criterios con estos umbrales, así que este segmento " +
+         "no aporta polígono a la capa de candidatos.</p>";
+  }
+  h += "<p style='font-size:13px;color:#5b6660'>La escala de color va de " + vmin.toFixed(2) +
+       " (claro) a " + vmax.toFixed(2) + " (oscuro).</p>";
+  document.getElementById('txtZonal').innerHTML = h;
+}
 function marcar(c){
   c.strokeStyle = "#c1121f"; c.lineWidth = 2;
   c.strokeRect(sel.x*ESC+1, sel.y*ESC+1, ESC-2, ESC-2);
@@ -457,6 +692,328 @@ function dibujar(){
   const c4 = ctx('cvMascara'); pintarMascara(c4); marcar(c4);
   const c5 = ctx('cvVector'); pintarVector(c5, true); marcar(c5);
   const c6 = ctx('cvVector2'); pintarVector(c6, false); marcar(c6);
+  const c7 = ctx('cvZonal'); pintarZonal(c7); marcar(c7);
+}
+
+/* ---------- figuras ---------- */
+function svg(w,h,contenido){
+  return '<svg viewBox="0 0 '+w+' '+h+'" role="img">'+contenido+'</svg>';
+}
+function panelDistancias(id){
+  const m = M[sel.y][sel.x];
+  const filas = [
+    ["Magnitud tipificada", m.mag, um.mag, "desviaciones"],
+    ["Forma", m.forma, um.forma, "grados"],
+    ["Ángulo espectral", m.ang, um.ang, "grados"]
+  ];
+  const W=560, H=150, x0=150, ancho=330;
+  let g = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>';
+  g += '<line x1="'+x0+'" y1="14" x2="'+x0+'" y2="126" stroke="#999" stroke-width="1"/>';
+  g += '<text x="'+x0+'" y="10" font-size="11" text-anchor="middle" fill="#555">referencia (0)</text>';
+  filas.forEach((f,i)=>{
+    const y = 30 + i*34;
+    const ok = f[1] <= f[2];
+    const escala = f[1] > f[2] ? f[1]*1.12 : f[2]*1.12;
+    const wv = Math.min(ancho, f[1]/escala*ancho);
+    const xu = x0 + f[2]/escala*ancho;
+    g += '<text x="'+(x0-10)+'" y="'+(y+13)+'" font-size="12" text-anchor="end" fill="#333">'+f[0]+'</text>';
+    g += '<rect x="'+x0+'" y="'+y+'" width="'+ancho+'" height="18" fill="#f0efea"/>';
+    g += '<rect x="'+x0+'" y="'+y+'" width="'+wv+'" height="18" fill="'+(ok?'#2f7d55':'#b4462c')+'"/>';
+    g += '<line x1="'+xu+'" y1="'+(y-5)+'" x2="'+xu+'" y2="'+(y+23)+'" stroke="#16342a" stroke-width="2"/>';
+    g += '<text x="'+(x0+ancho+8)+'" y="'+(y+13)+'" font-size="12" fill="'+(ok?'#16342a':'#7a2e1a')+'">'+
+         f[1].toFixed(2)+' / '+f[2].toFixed(2)+'</text>';
+  });
+  g += '<text x="'+x0+'" y="142" font-size="11" fill="#555">barra: valor del píxel · línea: umbral · '+
+       'verde: cumple · rojo: no cumple</text>';
+  document.getElementById(id).innerHTML = svg(W,H,g);
+}
+function figuraTipificados(){
+  const m = M[sel.y][sel.x];
+  const W=560,H=230,x0=46,y0=120,ancho=480;
+  let g = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>';
+  g += '<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+ancho)+'" y2="'+y0+'" stroke="#999"/>';
+  const paso = ancho/BANDAS.length;
+  const tope = Math.max(...BANDAS.map(b=>Math.abs(m.tip[b])), 0.5);
+  BANDAS.forEach((b,i)=>{
+    const t = m.tip[b];
+    const h = Math.min(95, Math.abs(t)/tope*90);
+    const x = x0 + i*paso + paso/2 - 16;
+    g += '<rect x="'+x+'" y="'+(t>=0? y0-h : y0)+'" width="32" height="'+h+'" fill="'+(t>=0?'#2f7d55':'#b4462c')+'"/>';
+    g += '<text x="'+(x+16)+'" y="'+(H-26)+'" font-size="11" text-anchor="middle" fill="#333">'+b+'</text>';
+    g += '<text x="'+(x+16)+'" y="'+(t>=0? y0-h-5 : y0+h+13)+'" font-size="10" text-anchor="middle" fill="#555">'+t.toFixed(2)+'</text>';
+  });
+  g += '<text x="8" y="'+(y0+4)+'" font-size="11" fill="#555">0</text>';
+  g += '<text x="'+x0+'" y="14" font-size="11" fill="#555">desviaciones estándar respecto de la firma</text>';
+  document.getElementById('figTip').innerHTML = svg(W,H,g);
+  document.getElementById('ejMagnitud').innerHTML =
+    "Con el píxel seleccionado, la suma de los cuadrados es <strong>"+
+    BANDAS.reduce((s,b)=>s+m.tip[b]*m.tip[b],0).toFixed(4)+"</strong> y la raíz es <strong>"+
+    m.mag.toFixed(4)+"</strong>.";
+}
+function figuraAngulos(){
+  const m = M[sel.y][sel.x];
+  const W=560,H=280,x0=46,ancho=480,y0=140;
+  let g = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>';
+  g += '<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+ancho)+'" y2="'+y0+'" stroke="#999"/>';
+  g += '<text x="'+(x0-8)+'" y="'+(y0+4)+'" font-size="11" text-anchor="end" fill="#555">0</text>';
+  const paso = ancho/m.pares.length;
+  const tope = Math.max(...m.pares.map(p=>Math.max(Math.abs(p.af),Math.abs(p.a))), 1);
+  m.pares.forEach((p,i)=>{
+    const cx = x0 + i*paso + paso/2;
+    const ha = Math.abs(p.af)/tope*95, hp = Math.abs(p.a)/tope*95;
+    const ya = p.af >= 0 ? y0-ha : y0, yp = p.a >= 0 ? y0-hp : y0;
+    g += '<rect x="'+(cx-22)+'" y="'+ya+'" width="18" height="'+ha+'" fill="#2f7d55"/>';
+    g += '<rect x="'+(cx+4)+'" y="'+yp+'" width="18" height="'+hp+'" fill="#b4462c"/>';
+    g += '<text x="'+cx+'" y="'+(H-14)+'" font-size="11" text-anchor="middle" fill="#333">'+p.par+'</text>';
+    const ta = p.af >= 0 ? y0-ha-5 : y0+ha+12, tp = p.a >= 0 ? y0-hp-5 : y0+hp+12;
+    g += '<text x="'+(cx-13)+'" y="'+ta+'" font-size="9" text-anchor="middle" fill="#555">'+p.af.toFixed(1)+'</text>';
+    g += '<text x="'+(cx+13)+'" y="'+tp+'" font-size="9" text-anchor="middle" fill="#555">'+p.a.toFixed(1)+'</text>';
+  });
+  g += '<text x="'+x0+'" y="14" font-size="11" fill="#555">ángulo de la curva en cada par (grados) · verde: firma · rojo: píxel</text>';
+  document.getElementById('figAng').innerHTML = svg(W,H,g);
+  document.getElementById('ejForma').innerHTML =
+    "Con el píxel seleccionado, la distancia ponderada es <strong>"+m.forma.toFixed(4)+"</strong>.";
+}
+function figuraVectores(){
+  const m = M[sel.y][sel.x];
+  const W=560,H=250,cx=90,cy=190,esc=170;
+  const real = m.ang;
+  const dibujo = Math.max(real, 12);
+  const rad = dibujo*Math.PI/180;
+  let g = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>';
+  g += '<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+esc)+'" y2="'+cy+'" stroke="#2f7d55" stroke-width="3"/>';
+  const px = cx + Math.cos(rad)*esc, py = cy - Math.sin(rad)*esc;
+  g += '<line x1="'+cx+'" y1="'+cy+'" x2="'+px+'" y2="'+py+'" stroke="#b4462c" stroke-width="3"/>';
+  g += '<path d="M '+(cx+52)+' '+cy+' A 52 52 0 0 0 '+(cx+52*Math.cos(rad))+' '+(cy-52*Math.sin(rad))+
+       '" fill="none" stroke="#16342a" stroke-width="1.5"/>';
+  g += '<text x="'+(cx+62)+'" y="'+(cy-18)+'" font-size="12" fill="#16342a">'+real.toFixed(3)+'°</text>';
+  g += '<text x="'+(cx+esc+6)+'" y="'+(cy+5)+'" font-size="12" fill="#2f7d55">firma</text>';
+  g += '<text x="'+(px+6)+'" y="'+(py-6)+'" font-size="12" fill="#b4462c">píxel</text>';
+  g += '<text x="'+cx+'" y="'+(cy+22)+'" font-size="11" fill="#555">origen</text>';
+  g += '<text x="'+cx+'" y="16" font-size="11" fill="#555">Los dos espectros como vectores, en el plano que los contiene a los dos</text>';
+  if (dibujo > real)
+    g += '<text x="'+cx+'" y="'+(H-10)+'" font-size="11" fill="#8a6a1f">El ángulo real es '+real.toFixed(3)+
+         '°; el dibujo lo abre a '+dibujo+'° para que se distingan los dos vectores.</text>';
+  document.getElementById('figVec').innerHTML = svg(W,H,g);
+  document.getElementById('ejAngulo').innerHTML =
+    "Con el píxel seleccionado: producto escalar <strong>"+m.pe.toFixed(1)+
+    "</strong>, producto vectorial <strong>"+m.pv.toFixed(1)+"</strong> y ángulo <strong>"+
+    m.ang.toFixed(4)+"</strong> grados.";
+}
+function figuraTriangulo(){
+  const m = M[sel.y][sel.x];
+  const W=560,H=250,cx=50,cy=185,esc=240;
+  const real = m.ang;
+  const dibujo = Math.max(real, 14);
+  const rad = dibujo*Math.PI/180;
+  const raiz = Math.sqrt(Math.max(m.pv,0));
+  let g = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>';
+  g += '<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+esc)+'" y2="'+cy+'" stroke="#2f7d55" stroke-width="3"/>';
+  const px = cx + Math.cos(rad)*esc, py = cy - Math.sin(rad)*esc;
+  g += '<line x1="'+cx+'" y1="'+cy+'" x2="'+px+'" y2="'+py+'" stroke="#b4462c" stroke-width="3"/>';
+  g += '<line x1="'+px+'" y1="'+py+'" x2="'+px+'" y2="'+cy+'" stroke="#16342a" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  g += '<path d="M '+(cx+50)+' '+cy+' A 50 50 0 0 0 '+(cx+50*Math.cos(rad))+' '+(cy-50*Math.sin(rad))+
+       '" fill="none" stroke="#16342a" stroke-width="1.5"/>';
+  g += '<text x="'+(cx+58)+'" y="'+(cy-20)+'" font-size="12" fill="#16342a">'+real.toFixed(3)+'°</text>';
+  g += '<text x="'+(cx+esc+6)+'" y="'+(cy+5)+'" font-size="12" fill="#2f7d55">firma</text>';
+  g += '<text x="'+(px+6)+'" y="'+(py-6)+'" font-size="12" fill="#b4462c">píxel</text>';
+  g += '<text x="'+cx+'" y="'+(cy+20)+'" font-size="11" fill="#555">origen</text>';
+  const lx = 330;
+  g += '<text x="'+lx+'" y="40" font-size="12" fill="#2f7d55">cateto contiguo</text>';
+  g += '<text x="'+lx+'" y="58" font-size="12" fill="#333">producto escalar = '+m.pe.toFixed(1)+'</text>';
+  g += '<text x="'+lx+'" y="92" font-size="12" fill="#16342a">cateto opuesto</text>';
+  g += '<text x="'+lx+'" y="110" font-size="12" fill="#333">raíz del prod. vectorial = '+raiz.toFixed(1)+'</text>';
+  g += '<text x="'+lx+'" y="144" font-size="12" fill="#16342a">ángulo</text>';
+  g += '<text x="'+lx+'" y="162" font-size="12" fill="#333">arctan2(opuesto, contiguo) = '+m.ang.toFixed(4)+'°</text>';
+  if (dibujo > real)
+    g += '<text x="'+lx+'" y="196" font-size="11" fill="#8a6a1f">El ángulo real es '+real.toFixed(3)+
+         '°; el dibujo lo abre a '+dibujo+'° para que se vea el triángulo.</text>';
+  document.getElementById('figTri').innerHTML = svg(W,H,g);
+  document.getElementById('ejProd').innerHTML =
+    "Con el píxel seleccionado: ΣR² = "+m.sr.toFixed(1)+", ΣF² = "+m.sf.toFixed(1)+
+    ", producto escalar = "+m.pe.toFixed(1)+", y el producto vectorial es ΣR²·ΣF² − (producto escalar)² = "+
+    m.pv.toFixed(1)+", cuya raíz es "+raiz.toFixed(1)+". El ángulo es arctan2("+raiz.toFixed(1)+", "+
+    m.pe.toFixed(1)+") = <strong>"+m.ang.toFixed(4)+"</strong> grados.";
+}
+function figuraHistogramas(){
+  const W=560,H=250;
+  const meds = [["magnitud tipificada","mag",um.mag],["forma","forma",um.forma],["ángulo espectral","ang",um.ang]];
+  let g = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>';
+  meds.forEach((mm,i)=>{
+    const x0 = 8 + i*185, w = 170, y0 = 200, h = 170;
+    const vals = [];
+    for (let y=0;y<N;y++) for (let x=0;x<N;x++) vals.push(M[y][x][mm[1]]);
+    const vmin = Math.min(...vals), vmax = Math.max(...vals);
+    const bins = 20; const cuenta = new Array(bins).fill(0);
+    vals.forEach(v => { const k = Math.min(bins-1, Math.floor((v-vmin)/((vmax-vmin)||1)*bins)); cuenta[k]++; });
+    const cmax = Math.max(...cuenta);
+    g += '<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+w)+'" y2="'+y0+'" stroke="#999"/>';
+    cuenta.forEach((c,k)=>{
+      const bh = c/cmax*h;
+      g += '<rect x="'+(x0 + k*w/bins)+'" y="'+(y0-bh)+'" width="'+(w/bins-1)+'" height="'+bh+'" fill="#9cc7ae"/>';
+    });
+    const xu = x0 + (mm[2]-vmin)/((vmax-vmin)||1)*w;
+    g += '<line x1="'+xu+'" y1="'+(y0-h-6)+'" x2="'+xu+'" y2="'+y0+'" stroke="#16342a" stroke-width="2"/>';
+    const v = M[sel.y][sel.x][mm[1]];
+    const xs = x0 + (v-vmin)/((vmax-vmin)||1)*w;
+    g += '<line x1="'+xs+'" y1="'+(y0-h)+'" x2="'+xs+'" y2="'+y0+'" stroke="#c1121f" stroke-width="2"/>';
+    g += '<text x="'+x0+'" y="'+(y0+16)+'" font-size="11" fill="#333">'+mm[0]+'</text>';
+    g += '<text x="'+x0+'" y="'+(y0+30)+'" font-size="10" fill="#555">umbral '+mm[2].toFixed(2)+'</text>';
+  });
+  g += '<text x="8" y="14" font-size="11" fill="#555">verde: píxeles de la escena · línea oscura: umbral · línea roja: píxel seleccionado</text>';
+  document.getElementById('figHist').innerHTML = svg(W,H,g);
+}
+function curvaDoble(){
+  const W=560,H=240,ml=52,mb=34,mt=16,mr=16;
+  const xs = BANDAS.map(b=>D.longitudes[b]);
+  const ys = BANDAS.map(b=>firma[b].media);
+  const m = M[sel.y][sel.x];
+  const yp = BANDAS.map(b=>m.v[b]);
+  const xmin=Math.min(...xs), xmax=Math.max(...xs);
+  const ymax=Math.max(...ys, ...yp)*1.08;
+  const px = v => ml + (v-xmin)/(xmax-xmin)*(W-ml-mr);
+  const py = v => H-mb - (v/ymax)*(H-mt-mb);
+  let g = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>';
+  g += '<line x1="'+ml+'" y1="'+(H-mb)+'" x2="'+(W-mr)+'" y2="'+(H-mb)+'" stroke="#999"/>';
+  g += '<line x1="'+ml+'" y1="'+mt+'" x2="'+ml+'" y2="'+(H-mb)+'" stroke="#999"/>';
+  BANDAS.forEach((b,i)=>{
+    g += '<circle cx="'+px(xs[i])+'" cy="'+py(ys[i])+'" r="4" fill="#2f7d55"/>';
+    g += '<circle cx="'+px(xs[i])+'" cy="'+py(yp[i])+'" r="4" fill="#b4462c"/>';
+    g += '<text x="'+px(xs[i])+'" y="'+(H-mb+16)+'" font-size="11" text-anchor="middle" fill="#333">'+b+'</text>';
+  });
+  g += '<polyline fill="none" stroke="#2f7d55" stroke-width="2.5" points="'+
+       BANDAS.map((b,i)=>px(xs[i])+","+py(ys[i])).join(" ")+'"/>';
+  g += '<polyline fill="none" stroke="#b4462c" stroke-width="2.5" points="'+
+       BANDAS.map((b,i)=>px(xs[i])+","+py(yp[i])).join(" ")+'"/>';
+  g += '<text x="'+(W/2)+'" y="'+(H-6)+'" font-size="11" text-anchor="middle" fill="#555">longitud de onda (nm)</text>';
+  g += '<text x="14" y="'+(H/2)+'" font-size="11" fill="#555" transform="rotate(-90 14 '+(H/2)+')">reflectancia</text>';
+  document.getElementById('curvaDoble').innerHTML = svg(W,H,g);
+}
+function figuraHipotenusa(){
+  const m = M[sel.y][sel.x];
+  const W=560,H=250,cx=90,cy=195;
+  const t1 = m.tip[BANDAS[0]], t2 = m.tip[BANDAS[1]];
+  const d2 = Math.sqrt(t1*t1 + t2*t2);
+  const esc = 150/Math.max(Math.abs(t1), Math.abs(t2), 0.5);
+  const x = cx + t1*esc, y = cy - t2*esc;
+  let g = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>';
+  g += '<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+200)+'" y2="'+cy+'" stroke="#999"/>';
+  g += '<line x1="'+cx+'" y1="'+cy+'" x2="'+cx+'" y2="'+(cy-170)+'" stroke="#999"/>';
+  g += '<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+cy+'" stroke="#2f7d55" stroke-width="3"/>';
+  g += '<line x1="'+x+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="#2f7d55" stroke-width="3"/>';
+  g += '<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="#b4462c" stroke-width="3"/>';
+  g += '<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#16342a"/>';
+  g += '<circle cx="'+x+'" cy="'+y+'" r="4" fill="#b4462c"/>';
+  g += '<text x="'+(cx-10)+'" y="'+(cy+4)+'" font-size="11" text-anchor="end" fill="#555">firma (0, 0)</text>';
+  g += '<text x="'+(x+10)+'" y="'+(y-8)+'" font-size="11" fill="#b4462c">píxel</text>';
+  g += '<text x="'+((cx+x)/2)+'" y="'+(cy+20)+'" font-size="11" text-anchor="middle" fill="#2f7d55">'+
+       BANDAS[0]+': '+t1.toFixed(3)+'</text>';
+  g += '<text x="'+(x+10)+'" y="'+((cy+y)/2)+'" font-size="11" fill="#2f7d55">'+BANDAS[1]+': '+t2.toFixed(3)+'</text>';
+  g += '<text x="'+(cx+215)+'" y="'+(cy-10)+'" font-size="12" fill="#16342a">distancia de estas dos bandas: '+
+       d2.toFixed(4)+'</text>';
+  g += '<text x="'+(cx+215)+'" y="'+(cy+12)+'" font-size="12" fill="#16342a">con las seis bandas: '+m.mag.toFixed(4)+'</text>';
+  g += '<text x="'+cx+'" y="18" font-size="11" fill="#555">Esquema en dos bandas: cada cateto es una banda tipificada; la hipotenusa es la distancia</text>';
+  g += '<text x="'+cx+'" y="'+(H-8)+'" font-size="11" fill="#555">Con seis bandas el dibujo no se puede hacer, pero la cuenta es la misma: raíz de la suma de los seis cuadrados</text>';
+  document.getElementById('figHip').innerHTML = svg(W,H,g);
+}
+function figuraPendientes(){
+  const m = M[sel.y][sel.x];
+  const W=560,H=260,ml=52,mb=40,mt=18,mr=16;
+  const xs = BANDAS.map(b=>D.longitudes[b]);
+  const xmin=Math.min(...xs), xmax=Math.max(...xs);
+  const ymax = Math.max(...BANDAS.map(b=>Math.max(m.v[b], firma[b].media)))*1.08;
+  const px = v => ml + (v-xmin)/(xmax-xmin)*(W-ml-mr);
+  const py = v => H-mb - (v/ymax)*(H-mt-mb);
+  let g = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>';
+  g += '<line x1="'+ml+'" y1="'+(H-mb)+'" x2="'+(W-mr)+'" y2="'+(H-mb)+'" stroke="#999"/>';
+  g += '<line x1="'+ml+'" y1="'+mt+'" x2="'+ml+'" y2="'+(H-mb)+'" stroke="#999"/>';
+  g += '<polyline fill="none" stroke="#2f7d55" stroke-width="2.5" points="'+
+       BANDAS.map((b,i)=>px(xs[i])+","+py(firma[b].media)).join(" ")+'"/>';
+  g += '<polyline fill="none" stroke="#b4462c" stroke-width="2.5" points="'+
+       BANDAS.map((b,i)=>px(xs[i])+","+py(m.v[b])).join(" ")+'"/>';
+  m.pares.forEach((p,i)=>{
+    const b1 = PARES[i][0], b2 = PARES[i][1];
+    const x1 = px(D.longitudes[b1]), y1 = py(m.v[b1]);
+    const x2 = px(D.longitudes[b2]), y2 = py(m.v[b2]);
+    g += '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#16342a" stroke-width="1" stroke-dasharray="4 3"/>';
+    g += '<text x="'+((x1+x2)/2)+'" y="'+((y1+y2)/2-8)+'" font-size="10" text-anchor="middle" fill="#16342a">'+p.a.toFixed(1)+'°</text>';
+  });
+  BANDAS.forEach((b,i)=>{
+    g += '<circle cx="'+px(xs[i])+'" cy="'+py(firma[b].media)+'" r="3.5" fill="#2f7d55"/>';
+    g += '<circle cx="'+px(xs[i])+'" cy="'+py(m.v[b])+'" r="3.5" fill="#b4462c"/>';
+    g += '<text x="'+px(xs[i])+'" y="'+(H-mb+16)+'" font-size="11" text-anchor="middle" fill="#333">'+b+'</text>';
+  });
+  g += '<text x="'+(W/2)+'" y="'+(H-6)+'" font-size="11" text-anchor="middle" fill="#555">longitud de onda (nm)</text>';
+  g += '<text x="'+ml+'" y="12" font-size="11" fill="#555">verde: firma · rojo: píxel · números: inclinación de cada tramo del píxel</text>';
+  document.getElementById('figPend').innerHTML = svg(W,H,g);
+}
+function figuraProducto(){
+  const m = M[sel.y][sel.x];
+  const W=560,H=250,x0=46,y0=200,ancho=480;
+  let g = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>';
+  g += '<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+ancho)+'" y2="'+y0+'" stroke="#999"/>';
+  const prods = BANDAS.map(b=>m.v[b]*firma[b].media);
+  const tope = Math.max(...prods);
+  const paso = ancho/BANDAS.length;
+  prods.forEach((pr,i)=>{
+    const h = pr/tope*150;
+    const x = x0 + i*paso + 10;
+    g += '<rect x="'+x+'" y="'+(y0-h)+'" width="'+(paso-20)+'" height="'+h+'" fill="#1f6f4a"/>';
+    g += '<text x="'+(x+(paso-20)/2)+'" y="'+(y0-h-5)+'" font-size="9" text-anchor="middle" fill="#555">'+Math.round(pr/1000)+'k</text>';
+    g += '<text x="'+(x+(paso-20)/2)+'" y="'+(H-24)+'" font-size="11" text-anchor="middle" fill="#333">'+BANDAS[i]+'</text>';
+  });
+  g += '<text x="'+x0+'" y="14" font-size="11" fill="#555">Producto de cada banda del píxel por la misma banda de la firma</text>';
+  g += '<text x="'+x0+'" y="'+(H-6)+'" font-size="11" fill="#555">La suma de las seis barras es el producto escalar</text>';
+  document.getElementById('figProd').innerHTML = svg(W,H,g);
+}
+function tablaCumple(){
+  let h = "<table><tr><th>Segmento</th><th>Píxeles del segmento</th><th>Píxeles que cumplen</th>"+
+          "<th>Porcentaje del segmento</th><th>Polígonos que aporta</th></tr>";
+  ZONAL.forEach(z => {
+    const pol = POL.filter(p=>p.id===z.id).length;
+    const pc = z.n ? (100*z.np/z.n) : 0;
+    h += "<tr><td>"+z.id+"</td><td>"+z.n+"</td><td>"+z.np+"</td><td>"+pc.toFixed(1)+" %</td><td>"+pol+"</td></tr>";
+  });
+  h += "</table>";
+  document.getElementById('tablaCumple').innerHTML = h;
+}
+function tablaSegmentos(){
+  let h = "<table><tr><th>Segmento</th><th>Píxeles</th><th>Magnitud media</th><th>Forma media</th>"+
+          "<th>Ángulo medio</th><th>Etiqueta del script</th></tr>";
+  ZONAL.forEach(s => {
+    const et = etiqueta(s.mag, s.forma, s.ang);
+    const ok = (s.mag<=um.mag && s.forma<=um.forma && s.ang<=um.ang);
+    h += "<tr><td>"+s.id+"</td><td>"+s.n+"</td><td>"+s.mag.toFixed(3)+"</td><td>"+s.forma.toFixed(3)+
+         "</td><td>"+s.ang.toFixed(3)+"</td><td style='text-align:left'><span class='etq "+(ok?"ok":"no")+"'>"+et+"</span></td></tr>";
+  });
+  h += "</table>";
+  const n3 = ZONAL.filter(s=>s.mag<=um.mag && s.forma<=um.forma && s.ang<=um.ang).length;
+  h += "<p style='font-size:14px'>Con estos umbrales, <strong>"+n3+" de "+ZONAL.length+
+       "</strong> segmentos pasan los tres criterios si se miran sus promedios.</p>";
+  document.getElementById('tablaSeg').innerHTML = h;
+}
+function txtPoligono(){
+  const id = SEG[sel.y*N+sel.x];
+  const z = ZONAL.find(s=>s.id===id);
+  const pol = POL.find(p => p.celdas.some(c=>c[0]===sel.y && c[1]===sel.x));
+  let h = "";
+  if (!pol){
+    h = "<p>El píxel seleccionado no cumple los tres criterios, así que no forma parte de ningún "+
+        "polígono de la capa de candidatos.</p>";
+  } else {
+    h = "<p>El píxel seleccionado pertenece a un polígono de <strong>"+pol.celdas.length+
+        "</strong> píxeles, que procede del segmento <strong>"+id+"</strong>.</p>";
+    if (z){
+      h += "<p>Ese polígono hereda los promedios del segmento completo: magnitud <strong>"+z.mag.toFixed(3)+
+           "</strong>, forma <strong>"+z.forma.toFixed(3)+"</strong> y ángulo <strong>"+z.ang.toFixed(3)+
+           "</strong>, con la etiqueta <span class='etq ok'>"+etiqueta(z.mag,z.forma,z.ang)+"</span>.</p>";
+      if (z.np && z.np < z.n){
+        h += "<p>Los promedios del fragmento, que el script <em>no</em> guarda, serían "+
+             (z.magp).toFixed(3)+", "+(z.formap).toFixed(3)+" y "+(z.angp).toFixed(3)+".</p>";
+      }
+    }
+  }
+  document.getElementById('txtPoligono').innerHTML = h;
 }
 
 function tablaFirma(){
@@ -466,26 +1023,6 @@ function tablaFirma(){
     h += "<tr><td>"+b+"</td><td>"+D.longitudes[b]+"</td><td>"+firma[b].media.toFixed(1)+
          "</td><td>"+firma[b].desv.toFixed(1)+"</td></tr>";
   t.innerHTML = h;
-}
-function curva(){
-  const s = document.getElementById('svgCurva');
-  const W=520,H=220,ml=52,mb=34,mt=14,mr=14;
-  const xs = BANDAS.map(b=>D.longitudes[b]);
-  const ys = BANDAS.map(b=>firma[b].media);
-  const xmin=Math.min(...xs), xmax=Math.max(...xs), ymin=0, ymax=Math.max(...ys)*1.08;
-  const px = v => ml + (v-xmin)/(xmax-xmin)*(W-ml-mr);
-  const py = v => H-mb - (v-ymin)/(ymax-ymin)*(H-mt-mb);
-  let g = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>';
-  g += '<line x1="'+ml+'" y1="'+(H-mb)+'" x2="'+(W-mr)+'" y2="'+(H-mb)+'" stroke="#999"/>';
-  g += '<line x1="'+ml+'" y1="'+mt+'" x2="'+ml+'" y2="'+(H-mb)+'" stroke="#999"/>';
-  for (let i=0;i<BANDAS.length;i++)
-    g += '<circle cx="'+px(xs[i])+'" cy="'+py(ys[i])+'" r="4" fill="#1f6f4a"/>'+
-         '<text x="'+px(xs[i])+'" y="'+(py(ys[i])-9)+'" font-size="11" text-anchor="middle" fill="#333">'+BANDAS[i]+'</text>';
-  g += '<polyline fill="none" stroke="#1f6f4a" stroke-width="2" points="'+
-       BANDAS.map((b,i)=>px(xs[i])+","+py(ys[i])).join(" ")+'"/>';
-  g += '<text x="'+(W/2)+'" y="'+(H-8)+'" font-size="11" text-anchor="middle" fill="#555">longitud de onda (nm)</text>';
-  g += '<text x="14" y="'+(H/2)+'" font-size="11" fill="#555" transform="rotate(-90 14 '+(H/2)+')">reflectancia</text>';
-  s.innerHTML = g;
 }
 
 function inspector(){
@@ -498,35 +1035,22 @@ function inspector(){
     h += "<tr><td>"+b+"</td><td>"+m.v[b].toFixed(0)+"</td><td>"+firma[b].media.toFixed(1)+"</td><td>"+
          firma[b].desv.toFixed(1)+"</td><td>"+m.tip[b].toFixed(3)+"</td></tr>";
   h += "</table>";
-  h += "<p><strong>Magnitud tipificada</strong> = √("+BANDAS.map(b=>m.tip[b].toFixed(3)+"²").join(" + ")+
-       ") = <strong>"+m.mag.toFixed(4)+"</strong> · umbral "+um.mag.toFixed(2)+" → "+
+  h += "<p><strong>Magnitud tipificada</strong> = "+m.mag.toFixed(4)+" · umbral "+um.mag.toFixed(2)+" → "+
        (m.mag<=um.mag?"<span class='pasa'>cumple</span>":"<span class='nopasa'>no cumple</span>")+"</p>";
   h += "<table><tr><th>Par</th><th>Ángulo del píxel (°)</th><th>Ángulo de la firma (°)</th><th>Diferencia (°)</th></tr>";
   for (const p of m.pares)
     h += "<tr><td>"+p.par+"</td><td>"+p.a.toFixed(3)+"</td><td>"+p.af.toFixed(3)+"</td><td>"+p.d.toFixed(3)+"</td></tr>";
   h += "</table>";
-  h += "<p><strong>Forma</strong> = √( 0,20 × (Σ de las diferencias al cuadrado) ) = <strong>"+m.forma.toFixed(4)+
-       "</strong> · umbral "+um.forma.toFixed(2)+" → "+(m.forma<=um.forma?"<span class='pasa'>cumple</span>":"<span class='nopasa'>no cumple</span>")+"</p>";
-  h += "<p><strong>Ángulo espectral</strong>: producto escalar "+m.pe.toFixed(1)+", ΣR² "+m.sr.toFixed(1)+
-       ", ΣF² "+m.sf.toFixed(1)+", producto vectorial "+m.pv.toFixed(1)+" → <strong>"+m.ang.toFixed(4)+
-       "</strong> · umbral "+um.ang.toFixed(2)+" → "+(m.ang<=um.ang?"<span class='pasa'>cumple</span>":"<span class='nopasa'>no cumple</span>")+"</p>";
+  h += "<p><strong>Forma</strong> = "+m.forma.toFixed(4)+" · umbral "+um.forma.toFixed(2)+" → "+
+       (m.forma<=um.forma?"<span class='pasa'>cumple</span>":"<span class='nopasa'>no cumple</span>")+"</p>";
+  h += "<p><strong>Ángulo espectral</strong> = "+m.ang.toFixed(4)+" · umbral "+um.ang.toFixed(2)+" → "+
+       (m.ang<=um.ang?"<span class='pasa'>cumple</span>":"<span class='nopasa'>no cumple</span>")+"</p>";
   document.getElementById('insp').innerHTML = h;
 
-  // ejemplos de los pasos 3, 4 y 5
-  document.getElementById('ejMagnitud').innerHTML =
-    "<p><em>Ejemplo con el píxel seleccionado:</em> los seis valores tipificados son "+
-    BANDAS.map(b=>m.tip[b].toFixed(3)).join(", ")+"; la suma de sus cuadrados es "+
-    BANDAS.reduce((s,b)=>s+m.tip[b]*m.tip[b],0).toFixed(4)+" y la raíz es <strong>"+m.mag.toFixed(4)+
-    "</strong>.</p>";
-  document.getElementById('ejForma').innerHTML =
-    "<p><em>Ejemplo con el píxel seleccionado:</em> los cinco ángulos del píxel son "+
-    m.pares.map(p=>p.a.toFixed(2)).join("°, ")+"°, y los de la firma "+
-    m.pares.map(p=>p.af.toFixed(2)).join("°, ")+"°. La distancia ponderada es <strong>"+
-    m.forma.toFixed(4)+"</strong>.</p>";
-  document.getElementById('ejAngulo').innerHTML =
-    "<p><em>Ejemplo con el píxel seleccionado:</em> el producto escalar es "+m.pe.toFixed(1)+
-    ", el producto vectorial "+m.pv.toFixed(1)+" y el ángulo <strong>"+m.ang.toFixed(4)+
-    "</strong> grados.</p>";
+  ['tres1','tres2','tres3','tres4','tres5','tres6','tres7','tres8'].forEach(panelDistancias);
+  figuraTipificados(); figuraAngulos(); figuraVectores(); figuraHistogramas();
+  figuraHipotenusa(); figuraPendientes(); figuraProducto(); figuraTriangulo(); tablaCumple();
+  curvaDoble(); tablaSegmentos(); txtPoligono();
 }
 
 function controlesFirma(){
@@ -543,11 +1067,11 @@ function controlesFirma(){
     const b = ev.target.dataset.banda;
     firma[b].media = parseFloat(ev.target.value);
     document.getElementById('f'+b).textContent = firma[b].media.toFixed(1);
-    tablaFirma(); curva(); recalcular();
+    tablaFirma(); recalcular();
   }));
   document.getElementById('btnRestaurar').addEventListener('click', () => {
     for (const b of BANDAS) firma[b].media = D.firma[b].media;
-    controlesFirma(); tablaFirma(); curva(); recalcular();
+    controlesFirma(); tablaFirma(); recalcular();
   });
 }
 
@@ -585,8 +1109,10 @@ function sincronizarUmbrales(){
   document.querySelectorAll('#presets button').forEach(x=>x.className='');
   sincronizarUmbrales(); recalcular();
 }));
-
-['cvSegmentos','cvImagen','cvSeg2','cvMascara','cvVector','cvVector2'].forEach(id => {
+document.getElementById('selMedida').addEventListener('change', ev => {
+  medidaZonal = ev.target.value; dibujar();
+});
+['cvSegmentos','cvImagen','cvSeg2','cvMascara','cvVector','cvVector2','cvZonal'].forEach(id => {
   document.getElementById(id).addEventListener('click', ev => {
     const r = ev.target.getBoundingClientRect();
     const x = Math.floor((ev.clientX - r.left) / r.width * N);
@@ -595,7 +1121,7 @@ function sincronizarUmbrales(){
   });
 });
 
-tablaFirma(); curva(); controlesFirma(); presets(); sincronizarUmbrales(); recalcular();
+tablaFirma(); controlesFirma(); presets(); sincronizarUmbrales(); recalcular();
 </script>
 </body>
 </html>
